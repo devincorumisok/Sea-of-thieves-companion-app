@@ -1,1614 +1,1234 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0a1628">
-<title>⚓ Sea of Thieves — Pirate's Compass</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Sea of Thieves Companion</title>
 <style>
-  :root {
-    --ocean-deep: #060e1e;
-    --ocean-mid: #0a1628;
-    --ocean-light: #0d2240;
-    --ocean-surface: #0e3a5c;
-    --foam: #4ec9e0;
-    --foam-glow: rgba(78,201,224,0.15);
-    --gold: #f0b429;
-    --gold-dark: #c8861a;
-    --gold-glow: rgba(240,180,41,0.2);
-    --parchment: #f5e6c8;
-    --parchment-dark: #d4b896;
-    --skull: #e8dcc8;
-    --danger: #e85c3a;
-    --wilds: #3a5c3a;
-    --shores: #2a7c6a;
-    --ancient: #8c6030;
-    --roar: #8c3020;
-    --text-main: #e8dcc8;
-    --text-dim: #8a7a68;
-    --glass: rgba(14,58,92,0.6);
-    --glass-border: rgba(78,201,224,0.3);
-  }
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#05101e;--bg2:#0a1a2e;--bg3:#0f2240;
+  --gold:#f0b429;--gold2:#c8861a;
+  --foam:#3fc9e0;--foam2:#1a9ab8;
+  --red:#e85c3a;--green:#2ab87a;--purple:#8a5cd0;
+  --txt:#e8d9c0;--dim:#7a6a58;
+  --border:rgba(63,201,224,0.25);
+  --card:rgba(10,26,46,0.95);
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Georgia,serif;overflow:hidden}
 
-- { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+/* ── LAYOUT ── */
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
 
-html, body {
-height:100%; overflow:hidden;
-font-family: ‘Crimson Text’, Georgia, serif;
-background: var(–ocean-deep);
-color: var(–text-main);
+/* ── HEADER ── */
+#hdr{
+  background:linear-gradient(180deg,#020810 0%,var(--bg) 100%);
+  border-bottom:1px solid var(--border);
+  padding:10px 14px 8px;
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
 }
+#hdr .title{font-family:'Georgia',serif;font-size:16px;color:var(--gold);font-weight:bold;letter-spacing:.04em}
+#hdr .sub{font-size:10px;color:var(--foam);letter-spacing:.12em;text-transform:uppercase}
+#hdr .skull{font-size:28px}
+.hdr-right{margin-left:auto}
 
-/* ─── OCEAN BACKGROUND ─── */
-#ocean-bg {
-position:fixed; inset:0; z-index:0; overflow:hidden;
-background: radial-gradient(ellipse at 30% 20%, #0d2a4a 0%, #060e1e 70%);
+/* ── TABS ── */
+#tabs{
+  display:flex;background:#020c18;border-bottom:1px solid var(--border);
+  flex-shrink:0;
 }
-.wave-layer {
-position:absolute; width:200%; height:100%;
-background: repeating-linear-gradient(
--10deg,
-transparent 0px, transparent 28px,
-rgba(78,201,224,0.025) 28px, rgba(78,201,224,0.025) 30px
-);
-animation: waveDrift 20s linear infinite;
-opacity:0.6;
+.tab{
+  flex:1;padding:9px 2px 7px;display:flex;flex-direction:column;
+  align-items:center;gap:2px;cursor:pointer;
+  font-size:9px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--dim);border-bottom:2px solid transparent;
+  transition:color .2s,border-color .2s;
+  -webkit-user-select:none;user-select:none;
 }
-.wave-layer:nth-child(2) { animation-duration:28s; animation-direction:reverse; opacity:0.3; }
-@keyframes waveDrift { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.tab .ti{font-size:19px}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
 
-/* Stars */
-.stars {
-position:absolute; inset:0;
-background: radial-gradient(1px 1px at 10% 15%, #fff 0%, transparent 100%),
-radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.7) 0%, transparent 100%),
-radial-gradient(1px 1px at 60% 10%, #fff 0%, transparent 100%),
-radial-gradient(1px 1px at 80% 25%, rgba(255,255,255,0.5) 0%, transparent 100%),
-radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
-radial-gradient(1px 1px at 90% 5%, #fff 0%, transparent 100%),
-radial-gradient(1px 1px at 5% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
-radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.3) 0%, transparent 100%);
+/* ── PAGES ── */
+#pages{flex:1;overflow:hidden;position:relative}
+.page{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  display:none;
 }
+.page.on{display:block}
 
-/* ─── LAYOUT ─── */
-#app {
-position:fixed; inset:0; z-index:1;
-display:flex; flex-direction:column; overflow:hidden;
-}
+/* ── MAP PAGE ── */
+#map-page{display:none;flex-direction:column}
+#map-page.on{display:flex}
 
-/* ─── HEADER ─── */
-#header {
-flex-shrink:0;
-padding: 12px 16px 8px;
-background: linear-gradient(180deg, rgba(6,14,30,0.98) 0%, rgba(6,14,30,0.85) 100%);
-border-bottom: 1px solid var(–glass-border);
-backdrop-filter: blur(12px);
--webkit-backdrop-filter: blur(12px);
-display:flex; align-items:center; gap:10px;
+#map-wrap{
+  flex:1;overflow:hidden;position:relative;
+  background:radial-gradient(ellipse at 40% 30%,#0d2a4a,#030c18);
+  touch-action:none;
+  cursor:grab;
+  min-height:0;
 }
-#header .logo {
-font-family:‘Cinzel’,serif;
-font-size:17px; font-weight:900;
-color: var(–gold);
-text-shadow: 0 0 20px var(–gold-dark);
-letter-spacing:0.05em;
-line-height:1.1;
-}
-#header .logo span { display:block; font-size:10px; font-weight:400; color:var(–foam); letter-spacing:0.15em; }
-#header .skull-icon { font-size:26px; }
-#header-right { margin-left:auto; display:flex; gap:8px; align-items:center; }
-.compass-btn {
-width:36px; height:36px; border-radius:50%;
-background: var(–glass); border: 1px solid var(–glass-border);
-color: var(–foam); font-size:18px;
-display:flex; align-items:center; justify-content:center;
-cursor:pointer; transition: background 0.2s;
-}
-.compass-btn:active { background: var(–ocean-surface); }
+#map-wrap:active{cursor:grabbing}
 
-/* ─── NAV TABS ─── */
-#nav {
-flex-shrink:0;
-display:flex;
-background: rgba(6,14,30,0.95);
-border-bottom: 1px solid var(–glass-border);
-}
-.nav-tab {
-flex:1; padding:10px 4px 8px;
-display:flex; flex-direction:column; align-items:center; gap:3px;
-font-family:‘Cinzel’,serif; font-size:9px; letter-spacing:0.08em;
-color: var(–text-dim); cursor:pointer;
-border-bottom: 2px solid transparent;
-transition: all 0.2s;
-text-transform:uppercase;
-}
-.nav-tab .tab-icon { font-size:20px; }
-.nav-tab.active {
-color: var(–gold);
-border-bottom-color: var(–gold);
-background: linear-gradient(0deg, var(–gold-glow), transparent);
+#map-svg{
+  position:absolute;
+  transform-origin:0 0;
+  /* will be set by JS */
 }
 
-/* ─── SCREENS ─── */
-#screens { flex:1; overflow:hidden; position:relative; }
-.screen { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; display:none; }
-.screen.active { display:block; }
-/* iOS momentum scroll */
-.screen { -webkit-overflow-scrolling: touch; }
+/* Map legend strip */
+#map-legend{
+  flex-shrink:0;background:#020c18;border-top:1px solid var(--border);
+  padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+}
+.leg{
+  display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:14px;
+  border:1px solid transparent;font-size:11px;color:var(--dim);
+  cursor:pointer;transition:all .2s;-webkit-user-select:none;user-select:none;
+}
+.leg.on{color:var(--txt);border-color:var(--border)}
+.leg-dot{width:9px;height:9px;border-radius:50%}
 
-/* ─── MAP SCREEN ─── */
-#map-screen { padding:0; }
+/* Island info drawer */
+#drawer{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:linear-gradient(0deg,var(--bg2),rgba(10,26,46,.98));
+  border-top:2px solid var(--gold);
+  border-radius:16px 16px 0 0;
+  padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 20px);
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  max-height:65vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+#drawer.open{transform:translateY(0)}
+#drawer-handle{width:34px;height:4px;background:var(--dim);border-radius:2px;margin:0 auto 12px}
+#drawer-close{
+  position:absolute;top:14px;right:14px;
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid var(--border);
+  color:var(--dim);font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-user-select:none;user-select:none;
+}
+.d-region{
+  display:inline-block;padding:3px 10px;border-radius:12px;
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:8px;font-family:Georgia,serif;
+}
+.d-name{font-size:20px;color:var(--gold);font-weight:bold;margin-bottom:3px}
+.d-grid{font-size:12px;color:var(--foam);font-family:monospace;margin-bottom:8px}
+.d-desc{font-size:13px;color:var(--txt);opacity:.8;margin-bottom:10px;line-height:1.5}
+.d-sec-title{
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim);padding-bottom:5px;margin-top:10px;margin-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{
+  padding:4px 10px;border-radius:12px;font-size:12px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+}
+.tag.g{border-color:rgba(240,180,41,.5);color:var(--gold)}
+.tag.r{border-color:rgba(232,92,58,.5);color:var(--red)}
 
-#map-container {
-position:relative; width:100%; background:#050d1a;
-overflow:hidden; touch-action:pan-x pan-y pinch-zoom;
-user-select:none; cursor:grab;
+/* ── SHARED CARD STYLES ── */
+.section-hdr{
+  padding:12px 14px;background:rgba(2,12,24,.9);
+  border-bottom:1px solid var(--border);font-size:13px;
+  color:var(--gold);letter-spacing:.08em;text-transform:uppercase;
+  position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
 }
-#map-container:active { cursor:grabbing; }
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;margin:0 12px 10px;overflow:hidden;
+}
+.card-hdr{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;
+  cursor:pointer;-webkit-user-select:none;user-select:none;
+}
+.card-hdr:active{background:rgba(255,255,255,.03)}
+.card-icon{font-size:26px;flex-shrink:0}
+.card-title{font-size:14px;color:var(--gold);margin-bottom:2px;font-weight:bold}
+.card-sub{font-size:12px;color:var(--foam)}
+.card-body{
+  display:none;border-top:1px solid var(--border);
+  padding:13px 14px;
+}
+.card.open .card-body{display:block}
+.chevron{margin-left:auto;color:var(--dim);font-size:13px;transition:transform .2s;flex-shrink:0}
+.card.open .chevron{transform:rotate(90deg)}
 
-#map-svg-wrapper {
-position:relative;
-width:100%;
-padding-bottom:100%;
-}
-#map-canvas {
-position:absolute; inset:0; width:100%; height:100%;
-}
+/* Difficulty pips */
+.pips{display:flex;gap:3px;margin-top:4px}
+.pip{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pip.on{background:var(--gold)}
 
-.map-controls {
-position:absolute; right:10px; bottom:10px; z-index:5;
-display:flex; flex-direction:column; gap:6px;
+/* Steps */
+.step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.step-n{
+  width:22px;height:22px;border-radius:50%;background:var(--gold);
+  color:#020c18;font-size:11px;font-weight:bold;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
 }
-.map-btn {
-width:38px; height:38px; border-radius:8px;
-background: rgba(6,14,30,0.9); border:1px solid var(–glass-border);
-color:var(–foam); font-size:20px; display:flex;
-align-items:center; justify-content:center;
-cursor:pointer; backdrop-filter:blur(8px);
-font-family:monospace; font-weight:bold;
+.step-t{font-size:14px;line-height:1.55;color:var(--txt)}
+.step-t b{color:var(--foam)}
+.tip{
+  background:rgba(63,201,224,.07);border:1px solid rgba(63,201,224,.2);
+  border-radius:8px;padding:10px;margin-top:8px;font-size:13px;
+  color:var(--foam);line-height:1.5;
 }
+.tip strong{display:block;margin-bottom:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 
-.map-legend {
-display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px;
-background: rgba(6,14,30,0.95);
-border-top: 1px solid var(–glass-border);
+/* Faction card */
+.f-hdr{display:flex;align-items:center;gap:14px;padding:15px 14px}
+.f-icon{font-size:34px}
+.f-name{font-size:16px;font-weight:bold;margin-bottom:2px}
+.f-tag{font-size:12px;opacity:.75}
+.f-bar-wrap{height:3px;background:rgba(255,255,255,.08);margin:0 14px 12px;border-radius:2px;overflow:hidden}
+.f-bar{height:100%;border-radius:2px;width:0%;transition:width .8s ease}
+.f-body{display:none;border-top:1px solid rgba(255,255,255,.08);padding:12px 14px}
+.f-card.open .f-body{display:block}
+.f-card.open .chevron{transform:rotate(90deg)}
+.rank-row{
+  display:flex;justify-content:space-between;
+  padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);
+  font-size:13px;
 }
-.legend-item {
-display:flex; align-items:center; gap:5px;
-font-size:11px; color:var(–text-dim);
-cursor:pointer; padding:4px 8px; border-radius:12px;
-border: 1px solid transparent; transition: all 0.2s;
-}
-.legend-item.active { color:var(–text-main); border-color:var(–glass-border); }
-.legend-dot { width:10px; height:10px; border-radius:50%; }
+.rank-row:last-child{border:none}
+.rank-rep{color:var(--gold);font-family:monospace;font-size:12px}
 
-/* ─── ISLAND POPUP ─── */
-#island-popup {
-position:fixed; bottom:0; left:0; right:0; z-index:100;
-background: linear-gradient(0deg, var(–ocean-mid) 0%, rgba(10,22,40,0.98) 100%);
-border-top: 2px solid var(–gold);
-border-radius:16px 16px 0 0;
-padding: 16px 16px 24px;
-transform: translateY(100%);
-transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
-max-height:60vh; overflow-y:auto;
-}
-#island-popup.visible { transform:translateY(0); }
-.popup-handle {
-width:36px; height:4px; border-radius:2px;
-background:var(–text-dim); margin:0 auto 12px; display:block;
-}
-.popup-region-badge {
-display:inline-block; padding:3px 10px; border-radius:12px;
-font-family:‘Cinzel’,serif; font-size:10px; letter-spacing:0.1em;
-margin-bottom:8px; text-transform:uppercase;
-}
-.popup-title {
-font-family:‘Cinzel’,serif; font-size:20px; font-weight:700;
-color:var(–gold); margin-bottom:4px;
-}
-.popup-coord {
-font-size:13px; color:var(–foam); margin-bottom:10px;
-font-family:monospace;
-}
-.popup-section { margin-top:10px; }
-.popup-section h4 {
-font-family:‘Cinzel’,serif; font-size:11px; letter-spacing:0.1em;
-color:var(–text-dim); text-transform:uppercase; margin-bottom:6px;
-border-bottom:1px solid var(–glass-border); padding-bottom:4px;
-}
-.tag-row { display:flex; flex-wrap:wrap; gap:6px; }
-.tag {
-padding:4px 10px; border-radius:12px; font-size:12px;
-background:var(–glass); border:1px solid var(–glass-border);
-color:var(–text-main);
-}
-.tag.treasure { border-color:var(–gold); color:var(–gold); }
-.tag.enemy { border-color:var(–danger); color:var(–danger); }
-.close-popup {
-position:absolute; top:14px; right:14px;
-width:28px; height:28px; border-radius:50%;
-background:var(–glass); border:1px solid var(–glass-border);
-color:var(–text-dim); font-size:16px; cursor:pointer;
-display:flex; align-items:center; justify-content:center;
-}
+/* Guide body */
+.guide-body{display:none;border-top:1px solid var(--border);padding:13px 14px}
+.guide-card.open .guide-body{display:block}
+.guide-body p{font-size:14px;line-height:1.65;margin-bottom:8px;color:var(--txt)}
+.guide-body ul{padding-left:18px;margin-bottom:8px}
+.guide-body li{font-size:14px;line-height:1.65;color:var(--txt);margin-bottom:3px}
+.guide-body b{color:var(--gold)}
+.guide-body em{color:var(--foam);font-style:normal}
 
-/* ─── MISSIONS SCREEN ─── */
-.screen-header {
-padding:16px; background:rgba(6,14,30,0.9);
-border-bottom:1px solid var(–glass-border);
-font-family:‘Cinzel’,serif; font-size:14px; color:var(–gold);
-letter-spacing:0.1em; text-transform:uppercase;
-position:sticky; top:0; z-index:5;
-backdrop-filter:blur(10px);
+/* ── MISSION FILTER TABS ── */
+#mission-filters{
+  display:flex;overflow-x:auto;background:#020c18;
+  border-bottom:1px solid var(--border);padding:0 8px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  flex-shrink:0;
 }
+#mission-filters::-webkit-scrollbar{display:none}
+.mf-tab{
+  flex-shrink:0;padding:9px 13px;font-size:11px;
+  color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;
+  white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;
+  transition:all .2s;-webkit-user-select:none;user-select:none;
+}
+.mf-tab.on{color:var(--foam);border-bottom-color:var(--foam)}
 
-.mission-tabs {
-display:flex; gap:0; overflow-x:auto; padding:10px 12px 0;
-background:rgba(6,14,30,0.85);
--webkit-overflow-scrolling:touch;
-scrollbar-width:none;
+/* ── SEARCH ── */
+#search-box{
+  padding:12px;position:sticky;top:0;z-index:10;
+  background:var(--bg);border-bottom:1px solid var(--border);
 }
-.mission-tabs::-webkit-scrollbar { display:none; }
-.mission-tab {
-flex-shrink:0; padding:7px 14px;
-font-family:‘Cinzel’,serif; font-size:11px;
-color:var(–text-dim); cursor:pointer;
-border-bottom:2px solid transparent;
-white-space:nowrap; letter-spacing:0.08em;
-transition:all 0.2s;
+#search-box input{
+  width:100%;padding:11px 15px;border-radius:10px;
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--txt);font-size:16px;font-family:Georgia,serif;
+  outline:none;-webkit-appearance:none;
 }
-.mission-tab.active { color:var(–foam); border-bottom-color:var(–foam); }
+#search-box input:focus{border-color:var(--foam)}
+#search-box input::placeholder{color:var(--dim)}
+.s-result{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);
+  cursor:pointer;-webkit-user-select:none;user-select:none;
+}
+.s-result:active{background:rgba(255,255,255,.04)}
+.s-icon{font-size:22px;flex-shrink:0}
+.s-name{font-size:14px;color:var(--gold);margin-bottom:2px}
+.s-sub{font-size:12px;color:var(--dim)}
+.s-empty{text-align:center;padding:40px 20px;color:var(--dim);font-size:14px;line-height:1.8}
 
-.missions-list { padding:12px; }
-.mission-card {
-background: linear-gradient(135deg, var(–glass), rgba(10,22,40,0.8));
-border:1px solid var(–glass-border);
-border-radius:12px; margin-bottom:12px;
-overflow:hidden; cursor:pointer;
-transition: transform 0.15s, border-color 0.15s;
+/* ── TOAST ── */
+#toast{
+  position:fixed;top:80px;left:50%;
+  transform:translateX(-50%) translateY(-10px);
+  background:rgba(10,26,46,.97);border:1px solid var(--foam);
+  color:var(--foam);padding:8px 18px;border-radius:20px;
+  font-size:12px;letter-spacing:.08em;
+  opacity:0;transition:opacity .25s,transform .25s;
+  z-index:999;pointer-events:none;white-space:nowrap;
 }
-.mission-card:active { transform:scale(0.98); }
-.mission-card.expanded { border-color:var(–gold); }
-.mission-card-header {
-display:flex; align-items:center; gap:12px; padding:14px;
-}
-.mission-icon { font-size:28px; flex-shrink:0; }
-.mission-info { flex:1; }
-.mission-name {
-font-family:‘Cinzel’,serif; font-size:14px; color:var(–gold);
-margin-bottom:3px;
-}
-.mission-faction {
-font-size:12px; color:var(–foam);
-}
-.mission-difficulty {
-display:flex; gap:3px;
-}
-.diff-pip {
-width:6px; height:6px; border-radius:50%;
-background:var(–text-dim);
-}
-.diff-pip.filled { background:var(–gold); }
-.mission-chevron {
-color:var(–text-dim); font-size:14px;
-transition:transform 0.2s;
-}
-.mission-card.expanded .mission-chevron { transform:rotate(90deg); }
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-.mission-body {
-padding:0 14px 14px; display:none;
-border-top:1px solid var(–glass-border);
-padding-top:12px;
-}
-.mission-card.expanded .mission-body { display:block; }
-.mission-step {
-display:flex; gap:10px; margin-bottom:10px; align-items:flex-start;
-}
-.step-num {
-width:22px; height:22px; border-radius:50%; flex-shrink:0;
-background: var(–gold); color:var(–ocean-deep);
-font-family:‘Cinzel’,serif; font-size:11px; font-weight:700;
-display:flex; align-items:center; justify-content:center;
-margin-top:1px;
-}
-.step-text { font-size:14px; line-height:1.5; color:var(–parchment); }
-.step-text em { color:var(–foam); font-style:normal; }
-.tip-box {
-background: rgba(78,201,224,0.08); border:1px solid rgba(78,201,224,0.2);
-border-radius:8px; padding:10px; margin-top:10px;
-font-size:13px; color:var(–foam);
-}
-.tip-box strong { font-family:‘Cinzel’,serif; font-size:11px; display:block; margin-bottom:4px; }
-
-/* ─── FACTIONS SCREEN ─── */
-.factions-list { padding:12px; }
-.faction-card {
-border-radius:14px; margin-bottom:14px; overflow:hidden;
-border:1px solid var(–glass-border);
-cursor:pointer;
-}
-.faction-header {
-padding:16px;
-display:flex; align-items:center; gap:14px;
-}
-.faction-icon { font-size:36px; }
-.faction-name {
-font-family:‘Cinzel’,serif; font-size:16px; font-weight:700;
-margin-bottom:2px;
-}
-.faction-tagline { font-size:13px; opacity:0.8; }
-.faction-rank-bar {
-height:3px; background:rgba(255,255,255,0.1);
-position:relative; margin:0 16px 16px;
-border-radius:2px; overflow:hidden;
-}
-.faction-rank-fill {
-height:100%; border-radius:2px;
-transition:width 1s ease;
-}
-.faction-details {
-padding:0 16px 16px; display:none;
-border-top:1px solid rgba(255,255,255,0.1);
-padding-top:12px;
-}
-.faction-card.expanded .faction-details { display:block; }
-.rank-list { list-style:none; }
-.rank-list li {
-display:flex; justify-content:space-between; align-items:center;
-padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.06);
-font-size:13px;
-}
-.rank-list li:last-child { border-bottom:none; }
-.rank-rep { color:var(–gold); font-family:monospace; font-size:12px; }
-
-/* Faction colors */
-.faction-gold-hoarders .faction-header { background:linear-gradient(135deg,#2a1a00,#3d2a00); }
-.faction-gold-hoarders .faction-name { color:#f0b429; }
-.faction-gold-hoarders .faction-rank-fill { background:linear-gradient(90deg,#c8861a,#f0b429); }
-.faction-merchant .faction-header { background:linear-gradient(135deg,#002a1a,#003d2a); }
-.faction-merchant .faction-name { color:#4ec9a0; }
-.faction-merchant .faction-rank-fill { background:linear-gradient(90deg,#2a9a70,#4ec9a0); }
-.faction-order .faction-header { background:linear-gradient(135deg,#1a0a2a,#2a1040); }
-.faction-order .faction-name { color:#9a6ad0; }
-.faction-order .faction-rank-fill { background:linear-gradient(90deg,#7a4ab0,#9a6ad0); }
-.faction-athena .faction-header { background:linear-gradient(135deg,#001020,#001a30); }
-.faction-athena .faction-name { color:#4ec9e0; }
-.faction-athena .faction-rank-fill { background:linear-gradient(90deg,#2a90b0,#4ec9e0); }
-.faction-reapers .faction-header { background:linear-gradient(135deg,#2a0000,#400000); }
-.faction-reapers .faction-name { color:#e85c3a; }
-.faction-reapers .faction-rank-fill { background:linear-gradient(90deg,#c03a20,#e85c3a); }
-.faction-hunters .faction-header { background:linear-gradient(135deg,#1a1a00,#2a2a00); }
-.faction-hunters .faction-name { color:#a0c030; }
-.faction-hunters .faction-rank-fill { background:linear-gradient(90deg,#708020,#a0c030); }
-
-/* ─── GUIDES SCREEN ─── */
-.guides-list { padding:12px; }
-.guide-card {
-background:var(–glass); border:1px solid var(–glass-border);
-border-radius:12px; margin-bottom:10px; overflow:hidden; cursor:pointer;
-transition: border-color 0.2s;
-}
-.guide-card:active { border-color:var(–foam); }
-.guide-card-header {
-display:flex; align-items:center; gap:12px; padding:14px;
-}
-.guide-card-icon { font-size:26px; }
-.guide-card-title {
-font-family:‘Cinzel’,serif; font-size:14px; color:var(–parchment);
-flex:1;
-}
-.guide-card-arrow { color:var(–text-dim); font-size:16px; }
-.guide-body {
-padding:0 14px 14px; display:none;
-border-top:1px solid var(–glass-border); padding-top:12px;
-}
-.guide-card.expanded .guide-body { display:block; }
-.guide-body p {
-font-size:14px; line-height:1.7; color:var(–parchment);
-margin-bottom:8px;
-}
-.guide-body ul {
-padding-left:18px; margin-bottom:8px;
-}
-.guide-body ul li { font-size:14px; line-height:1.7; color:var(–parchment); margin-bottom:4px; }
-.guide-body strong { color:var(–gold); }
-.guide-body em { color:var(–foam); font-style:normal; }
-
-/* ─── SEARCH SCREEN ─── */
-.search-container { padding:12px; }
-.search-bar {
-display:flex; gap:8px; margin-bottom:14px;
-position:sticky; top:0; z-index:5;
-padding-bottom:2px;
-}
-#search-input {
-flex:1; padding:12px 16px; border-radius:10px;
-background:var(–glass); border:1px solid var(–glass-border);
-color:var(–text-main); font-family:‘Crimson Text’,serif; font-size:16px;
-outline:none; -webkit-appearance:none;
-}
-#search-input::placeholder { color:var(–text-dim); }
-#search-input:focus { border-color:var(–foam); }
-.search-result {
-background:var(–glass); border:1px solid var(–glass-border);
-border-radius:10px; padding:12px 14px; margin-bottom:8px;
-cursor:pointer; transition:border-color 0.15s;
-display:flex; align-items:center; gap:12px;
-}
-.search-result:active { border-color:var(–foam); }
-.search-result-icon { font-size:22px; flex-shrink:0; }
-.search-result-name {
-font-family:‘Cinzel’,serif; font-size:13px; color:var(–gold);
-}
-.search-result-sub { font-size:12px; color:var(–text-dim); margin-top:2px; }
-.search-empty {
-text-align:center; padding:40px 20px;
-font-family:‘Cinzel’,serif; font-size:13px; color:var(–text-dim);
-letter-spacing:0.1em;
-}
-
-/* ─── SCROLL HELPERS ─── */
-.pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
-.spacer { height:20px; }
-
-/* ─── TOAST ─── */
-#toast {
-position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px);
-background: rgba(10,22,40,0.95); border:1px solid var(–foam);
-color:var(–foam); padding:8px 20px; border-radius:20px;
-font-family:‘Cinzel’,serif; font-size:12px; letter-spacing:0.1em;
-opacity:0; transition: opacity 0.3s, transform 0.3s; z-index:200;
-white-space:nowrap;
-}
-#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-
-/* ─── COMPASS OVERLAY ─── */
-#compass-overlay {
-display:none; position:fixed; inset:0; z-index:150;
-background:rgba(6,14,30,0.95); backdrop-filter:blur(16px);
-flex-direction:column; align-items:center; justify-content:center;
-padding:20px;
-}
-#compass-overlay.visible { display:flex; }
-.compass-rose {
-font-size:140px; animation:compassSpin 8s linear infinite;
-filter:drop-shadow(0 0 20px var(–foam));
-margin-bottom:20px;
-}
-@keyframes compassSpin {
-0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)}
-}
-.compass-title {
-font-family:‘Cinzel’,serif; font-size:22px; color:var(–gold);
-margin-bottom:8px; text-align:center;
-}
-.compass-sub {
-font-size:15px; color:var(–foam); text-align:center; line-height:1.6; max-width:280px;
-}
-.compass-close {
-margin-top:24px; padding:12px 32px; border-radius:24px;
-background: var(–gold); color:var(–ocean-deep);
-font-family:‘Cinzel’,serif; font-size:14px; font-weight:700;
-cursor:pointer; border:none; letter-spacing:0.1em;
-}
+/* pb safe */
+.pb{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 </style>
-
 </head>
 <body>
-
-<!-- Ocean Background -->
-
-<div id="ocean-bg">
-  <div class="stars"></div>
-  <div class="wave-layer"></div>
-  <div class="wave-layer"></div>
-</div>
-
-<!-- App Shell -->
-
 <div id="app">
 
-  <!-- Header -->
-
-  <div id="header">
-    <div class="skull-icon">☠️</div>
-    <div class="logo">
-      Pirate's Compass
-      <span>Sea of Thieves Companion</span>
+  <!-- HEADER -->
+  <div id="hdr">
+    <div class="skull">☠️</div>
+    <div>
+      <div class="title">Pirate's Compass</div>
+      <div class="sub">Sea of Thieves Companion</div>
     </div>
-    <div id="header-right">
-      <div class="compass-btn" onclick="showCompass()">🧭</div>
-    </div>
-  </div>
-
-  <!-- Nav Tabs -->
-
-  <div id="nav">
-    <div class="nav-tab active" onclick="switchTab('map')">
-      <div class="tab-icon">🗺️</div>
-      Map
-    </div>
-    <div class="nav-tab" onclick="switchTab('missions')">
-      <div class="tab-icon">📜</div>
-      Voyages
-    </div>
-    <div class="nav-tab" onclick="switchTab('factions')">
-      <div class="tab-icon">⚓</div>
-      Factions
-    </div>
-    <div class="nav-tab" onclick="switchTab('guides')">
-      <div class="tab-icon">📖</div>
-      Guides
-    </div>
-    <div class="nav-tab" onclick="switchTab('search')">
-      <div class="tab-icon">🔍</div>
-      Search
+    <div class="hdr-right">
+      <span style="font-size:22px;cursor:pointer" onclick="showInfo()">🧭</span>
     </div>
   </div>
 
-  <!-- Screens -->
-
-  <div id="screens">
-
-```
-<!-- ═══════════════ MAP SCREEN ═══════════════ -->
-<div class="screen active" id="map-screen">
-  <div id="map-container">
-    <div id="map-svg-wrapper">
-      <canvas id="map-canvas"></canvas>
+  <!-- TABS -->
+  <div id="tabs">
+    <div class="tab on" id="tab-map" onclick="goTab('map')">
+      <span class="ti">🗺️</span>Map
     </div>
-    <div class="map-controls">
-      <div class="map-btn" onclick="mapZoom(1.3)">+</div>
-      <div class="map-btn" onclick="mapZoom(0.77)">−</div>
-      <div class="map-btn" onclick="mapReset()" style="font-size:14px">⌂</div>
+    <div class="tab" id="tab-voyages" onclick="goTab('voyages')">
+      <span class="ti">📜</span>Voyages
     </div>
-  </div>
-  <div class="map-legend">
-    <div class="legend-item active" onclick="toggleFilter('outpost')" id="leg-outpost">
-      <div class="legend-dot" style="background:#f0b429"></div> Outposts
+    <div class="tab" id="tab-factions" onclick="goTab('factions')">
+      <span class="ti">⚓</span>Factions
     </div>
-    <div class="legend-item active" onclick="toggleFilter('island')" id="leg-island">
-      <div class="legend-dot" style="background:#4ec9e0"></div> Islands
+    <div class="tab" id="tab-guides" onclick="goTab('guides')">
+      <span class="ti">📖</span>Guides
     </div>
-    <div class="legend-item active" onclick="toggleFilter('fort')" id="leg-fort">
-      <div class="legend-dot" style="background:#e85c3a"></div> Forts
-    </div>
-    <div class="legend-item active" onclick="toggleFilter('seapost')" id="leg-seapost">
-      <div class="legend-dot" style="background:#a0c030"></div> Seaposts
+    <div class="tab" id="tab-search" onclick="goTab('search')">
+      <span class="ti">🔍</span>Search
     </div>
   </div>
-</div>
 
-<!-- ═══════════════ MISSIONS SCREEN ═══════════════ -->
-<div class="screen" id="missions-screen">
-  <div class="screen-header">📜 Voyage Guide</div>
-  <div class="mission-tabs" id="mission-tabs">
-    <div class="mission-tab active" onclick="switchMissionTab('all')">All Voyages</div>
-    <div class="mission-tab" onclick="switchMissionTab('gold')">Gold Hoarders</div>
-    <div class="mission-tab" onclick="switchMissionTab('merchant')">Merchant</div>
-    <div class="mission-tab" onclick="switchMissionTab('order')">Order of Souls</div>
-    <div class="mission-tab" onclick="switchMissionTab('athena')">Athena's Fortune</div>
-    <div class="mission-tab" onclick="switchMissionTab('tall')">Tall Tales</div>
-    <div class="mission-tab" onclick="switchMissionTab('world')">World Events</div>
-  </div>
-  <div class="missions-list" id="missions-list"></div>
-  <div class="spacer pb-safe"></div>
-</div>
+  <!-- PAGES -->
+  <div id="pages">
 
-<!-- ═══════════════ FACTIONS SCREEN ═══════════════ -->
-<div class="screen" id="factions-screen">
-  <div class="screen-header">⚓ Trading Companies</div>
-  <div class="factions-list" id="factions-list"></div>
-  <div class="spacer pb-safe"></div>
-</div>
-
-<!-- ═══════════════ GUIDES SCREEN ═══════════════ -->
-<div class="screen" id="guides-screen">
-  <div class="screen-header">📖 Pirate's Handbook</div>
-  <div class="guides-list" id="guides-list"></div>
-  <div class="spacer pb-safe"></div>
-</div>
-
-<!-- ═══════════════ SEARCH SCREEN ═══════════════ -->
-<div class="screen" id="search-screen">
-  <div class="search-container">
-    <div class="search-bar">
-      <input type="text" id="search-input" placeholder="Search islands, voyages, tips..." oninput="doSearch(this.value)">
+    <!-- ═══ MAP PAGE ═══ -->
+    <div class="page on" id="map-page">
+      <div id="map-wrap">
+        <svg id="map-svg" xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 1000 1000" width="1000" height="1000">
+          <defs>
+            <radialGradient id="oceanGrad" cx="40%" cy="30%">
+              <stop offset="0%" stop-color="#0d2a4a"/>
+              <stop offset="100%" stop-color="#030c18"/>
+            </radialGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Ocean -->
+          <rect width="1000" height="1000" fill="url(#oceanGrad)"/>
+          <!-- Region fills -->
+          <rect x="0" y="0" width="430" height="620" fill="rgba(42,154,106,0.12)" rx="4"/>
+          <rect x="0" y="490" width="480" height="510" fill="rgba(200,134,26,0.12)" rx="4"/>
+          <rect x="430" y="0" width="380" height="580" fill="rgba(90,138,58,0.12)" rx="4"/>
+          <rect x="740" y="350" width="260" height="650" fill="rgba(232,92,58,0.12)" rx="4"/>
+          <!-- Grid lines -->
+          <g id="grid-lines" stroke="rgba(63,201,224,0.1)" stroke-width=".5">
+            <line x1="38" x2="38" y1="0" y2="1000"/>
+            <line x1="77" x2="77" y1="0" y2="1000"/>
+            <line x1="115" x2="115" y1="0" y2="1000"/>
+            <line x1="154" x2="154" y1="0" y2="1000"/>
+            <line x1="192" x2="192" y1="0" y2="1000"/>
+            <line x1="231" x2="231" y1="0" y2="1000"/>
+            <line x1="269" x2="269" y1="0" y2="1000"/>
+            <line x1="308" x2="308" y1="0" y2="1000"/>
+            <line x1="346" x2="346" y1="0" y2="1000"/>
+            <line x1="385" x2="385" y1="0" y2="1000"/>
+            <line x1="423" x2="423" y1="0" y2="1000"/>
+            <line x1="462" x2="462" y1="0" y2="1000"/>
+            <line x1="500" x2="500" y1="0" y2="1000"/>
+            <line x1="539" x2="539" y1="0" y2="1000"/>
+            <line x1="577" x2="577" y1="0" y2="1000"/>
+            <line x1="615" x2="615" y1="0" y2="1000"/>
+            <line x1="654" x2="654" y1="0" y2="1000"/>
+            <line x1="692" x2="692" y1="0" y2="1000"/>
+            <line x1="731" x2="731" y1="0" y2="1000"/>
+            <line x1="769" x2="769" y1="0" y2="1000"/>
+            <line x1="808" x2="808" y1="0" y2="1000"/>
+            <line x1="846" x2="846" y1="0" y2="1000"/>
+            <line x1="885" x2="885" y1="0" y2="1000"/>
+            <line x1="923" x2="923" y1="0" y2="1000"/>
+            <line x1="962" x2="962" y1="0" y2="1000"/>
+            <line y1="38" y2="38" x1="0" x2="1000"/>
+            <line y1="77" y2="77" x1="0" x2="1000"/>
+            <line y1="115" y2="115" x1="0" x2="1000"/>
+            <line y1="154" y2="154" x1="0" x2="1000"/>
+            <line y1="192" y2="192" x1="0" x2="1000"/>
+            <line y1="231" y2="231" x1="0" x2="1000"/>
+            <line y1="269" y2="269" x1="0" x2="1000"/>
+            <line y1="308" y2="308" x1="0" x2="1000"/>
+            <line y1="346" y2="346" x1="0" x2="1000"/>
+            <line y1="385" y2="385" x1="0" x2="1000"/>
+            <line y1="423" y2="423" x1="0" x2="1000"/>
+            <line y1="462" y2="462" x1="0" x2="1000"/>
+            <line y1="500" y2="500" x1="0" x2="1000"/>
+            <line y1="539" y2="539" x1="0" x2="1000"/>
+            <line y1="577" y2="577" x1="0" x2="1000"/>
+            <line y1="615" y2="615" x1="0" x2="1000"/>
+            <line y1="654" y2="654" x1="0" x2="1000"/>
+            <line y1="692" y2="692" x1="0" x2="1000"/>
+            <line y1="731" y2="731" x1="0" x2="1000"/>
+            <line y1="769" y2="769" x1="0" x2="1000"/>
+            <line y1="808" y2="808" x1="0" x2="1000"/>
+            <line y1="846" y2="846" x1="0" x2="1000"/>
+            <line y1="885" y2="885" x1="0" x2="1000"/>
+            <line y1="923" y2="923" x1="0" x2="1000"/>
+            <line y1="962" y2="962" x1="0" x2="1000"/>
+          </g>
+          <!-- Grid letters -->
+          <g id="grid-labels" fill="rgba(63,201,224,0.35)" font-size="11" font-family="monospace" text-anchor="middle">
+            <text x="19" y="14">A</text><text x="58" y="14">B</text><text x="96" y="14">C</text>
+            <text x="135" y="14">D</text><text x="173" y="14">E</text><text x="212" y="14">F</text>
+            <text x="250" y="14">G</text><text x="289" y="14">H</text><text x="327" y="14">I</text>
+            <text x="365" y="14">J</text><text x="404" y="14">K</text><text x="442" y="14">L</text>
+            <text x="481" y="14">M</text><text x="519" y="14">N</text><text x="558" y="14">O</text>
+            <text x="596" y="14">P</text><text x="635" y="14">Q</text><text x="673" y="14">R</text>
+            <text x="712" y="14">S</text><text x="750" y="14">T</text><text x="789" y="14">U</text>
+            <text x="827" y="14">V</text><text x="865" y="14">W</text><text x="904" y="14">X</text>
+            <text x="942" y="14">Y</text><text x="981" y="14">Z</text>
+            <text x="7" y="57">1</text><text x="7" y="96">2</text><text x="7" y="134">3</text>
+            <text x="7" y="173">4</text><text x="7" y="211">5</text><text x="7" y="250">6</text>
+            <text x="7" y="288">7</text><text x="7" y="327">8</text><text x="7" y="365">9</text>
+            <text x="5" y="404">10</text><text x="5" y="442">11</text><text x="5" y="481">12</text>
+            <text x="5" y="519">13</text><text x="5" y="558">14</text><text x="5" y="596">15</text>
+            <text x="5" y="635">16</text><text x="5" y="673">17</text><text x="5" y="712">18</text>
+            <text x="5" y="750">19</text><text x="5" y="789">20</text><text x="5" y="827">21</text>
+            <text x="5" y="865">22</text><text x="5" y="904">23</text>
+          </g>
+          <!-- Region labels -->
+          <g font-family="Georgia,serif" font-size="16" font-weight="bold" text-anchor="middle" opacity=".45">
+            <text x="200" y="200" fill="#2ab87a">SHORES OF PLENTY</text>
+            <text x="200" y="680" fill="#c8861a">ANCIENT ISLES</text>
+            <text x="580" y="180" fill="#5a8a3a">THE WILDS</text>
+            <text x="880" y="620" fill="#e85c3a">DEVIL'S ROAR</text>
+          </g>
+          <!-- LOCATION DOTS - populated by JS -->
+          <g id="map-dots"></g>
+        </svg>
+        <!-- Zoom controls -->
+        <div style="position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5">
+          <button onclick="zoomMap(1.35)" style="width:40px;height:40px;border-radius:8px;background:rgba(2,12,24,.9);border:1px solid rgba(63,201,224,.3);color:#3fc9e0;font-size:22px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+          <button onclick="zoomMap(0.74)" style="width:40px;height:40px;border-radius:8px;background:rgba(2,12,24,.9);border:1px solid rgba(63,201,224,.3);color:#3fc9e0;font-size:22px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
+          <button onclick="resetMap()" style="width:40px;height:40px;border-radius:8px;background:rgba(2,12,24,.9);border:1px solid rgba(63,201,224,.3);color:#3fc9e0;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center">⌂</button>
+        </div>
+      </div>
+      <!-- Legend -->
+      <div id="map-legend">
+        <div class="leg on" id="leg-outpost" onclick="toggleLeg('outpost')">
+          <div class="leg-dot" style="background:#f0b429"></div>Outposts
+        </div>
+        <div class="leg on" id="leg-island" onclick="toggleLeg('island')">
+          <div class="leg-dot" style="background:#3fc9e0"></div>Islands
+        </div>
+        <div class="leg on" id="leg-fort" onclick="toggleLeg('fort')">
+          <div class="leg-dot" style="background:#e85c3a"></div>Forts
+        </div>
+        <div class="leg on" id="leg-seapost" onclick="toggleLeg('seapost')">
+          <div class="leg-dot" style="background:#a0c030"></div>Seaposts
+        </div>
+      </div>
     </div>
-    <div id="search-results"></div>
-  </div>
-  <div class="spacer pb-safe"></div>
-</div>
-```
 
-  </div><!-- /screens -->
+    <!-- ═══ VOYAGES PAGE ═══ -->
+    <div class="page" id="voyages-page">
+      <div class="section-hdr">📜 Voyage Guide</div>
+      <div id="mission-filters">
+        <div class="mf-tab on" onclick="filterMissions('all',this)">All</div>
+        <div class="mf-tab" onclick="filterMissions('gold',this)">Gold Hoarders</div>
+        <div class="mf-tab" onclick="filterMissions('merchant',this)">Merchant</div>
+        <div class="mf-tab" onclick="filterMissions('order',this)">Order of Souls</div>
+        <div class="mf-tab" onclick="filterMissions('athena',this)">Athena</div>
+        <div class="mf-tab" onclick="filterMissions('tall',this)">Tall Tales</div>
+        <div class="mf-tab" onclick="filterMissions('world',this)">World Events</div>
+      </div>
+      <div style="height:10px"></div>
+      <div id="missions-list"></div>
+      <div class="pb"></div>
+    </div>
+
+    <!-- ═══ FACTIONS PAGE ═══ -->
+    <div class="page" id="factions-page">
+      <div class="section-hdr">⚓ Trading Companies</div>
+      <div style="height:10px"></div>
+      <div id="factions-list"></div>
+      <div class="pb"></div>
+    </div>
+
+    <!-- ═══ GUIDES PAGE ═══ -->
+    <div class="page" id="guides-page">
+      <div class="section-hdr">📖 Pirate's Handbook</div>
+      <div style="height:10px"></div>
+      <div id="guides-list"></div>
+      <div class="pb"></div>
+    </div>
+
+    <!-- ═══ SEARCH PAGE ═══ -->
+    <div class="page" id="search-page">
+      <div id="search-box">
+        <input type="search" id="search-input" placeholder="Search islands, voyages, guides…" oninput="doSearch(this.value)" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div id="search-results"></div>
+      <div class="pb"></div>
+    </div>
+
+  </div><!-- /pages -->
 </div><!-- /app -->
 
-<!-- Island Popup -->
-
-<div id="island-popup">
-  <span class="popup-handle"></span>
-  <div class="close-popup" onclick="closePopup()">✕</div>
-  <div id="popup-content"></div>
-</div>
-
-<!-- Compass Overlay -->
-
-<div id="compass-overlay">
-  <div class="compass-rose">🧭</div>
-  <div class="compass-title">Pirate's Compass</div>
-  <div class="compass-sub">Your ultimate Sea of Thieves companion. Navigate the seas, track your voyages, and master every trading company.</div>
-  <button class="compass-close" onclick="hideCompass()">Set Sail!</button>
+<!-- Island Drawer -->
+<div id="drawer">
+  <div id="drawer-handle"></div>
+  <div id="drawer-close" onclick="closeDrawer()">✕</div>
+  <div id="drawer-content"></div>
 </div>
 
 <!-- Toast -->
-
 <div id="toast"></div>
 
 <script>
-// ═══════════════════════════════════════════════
-// DATA
-// ═══════════════════════════════════════════════
+// ═══════════════ DATA ═══════════════
 
-const REGIONS = {
-  shores: { name:"Shores of Plenty", color:"#2a9a6a", abbr:"SoP" },
-  ancient: { name:"Ancient Isles", color:"#c8861a", abbr:"AI" },
-  wilds: { name:"The Wilds", color:"#5a8a3a", abbr:"Wild" },
-  roar: { name:"Devil's Roar", color:"#e85c3a", abbr:"DR" },
-  neutral: { name:"Neutral", color:"#6a6a8a", abbr:"—" }
+// Islands: [name, grid, region, type, svgX, svgY, desc, [features]]
+// SVG coords are out of 1000x1000
+var LOCS = [
+  // OUTPOSTS
+  ["Golden Sands Outpost","D-8","shores","outpost",135,308,"Main Shores of Plenty outpost with all services.",["Gold Hoarders","Order of Souls","Merchant Alliance","Shipwright","Tavern","Weaponsmith"]],
+  ["Sanctuary Outpost","C-14","shores","outpost",96,538,"Peaceful northern trading hub.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
+  ["Plunder Outpost","J-9","ancient","outpost",365,346,"Gateway to the Ancient Isles.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
+  ["Ancient Spire Outpost","H-21","ancient","outpost",289,808,"Southern Ancient Isles hub.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
+  ["Galleon's Grave Outpost","Q-11","wilds","outpost",635,423,"Main Wilds trading outpost.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
+  ["Morrow's Peak Outpost","U-20","roar","outpost",789,769,"The only outpost in the Devil's Roar.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
+  ["The Reaper's Hideout","K-9","neutral","outpost",404,346,"Mysterious faction — invisible on map until you find it.",["Reaper's Chest","Reaper's Bounty","Masked Stranger","Emissary Table"]],
+
+  // SHORES OF PLENTY
+  ["Crescent Isle","B-9","shores","island",58,346,"Crescent-shaped island great for buried treasure.",["Buried Treasure","Pigs","Merchant Crates"]],
+  ["Smuggler's Bay","E-6","shores","island",173,231,"Classic smuggler hideout with caves.",["Buried Treasure","Pigs","Snakes","Riddle Map"]],
+  ["Cannon Cove","G-10","shores","island",250,385,"Island with cannon emplacements.",["Buried Treasure","Merchant Crates","Skeletons"]],
+  ["Sailor's Bounty","G-3","shores","island",250,115,"Northern island rich in supplies.",["Buried Treasure","Snakes","Pigs"]],
+  ["Picaroon Palms","I-4","shores","island",327,154,"Palm-covered sandy cay.",["Buried Treasure","Chickens","Resources"]],
+  ["Boulder Cay","G-5","shores","island",250,192,"Rocky cay with hidden spots.",["Buried Treasure","Resources"]],
+  ["Lone Cove","H-6","shores","island",289,231,"Quiet cove with a hidden cave.",["Buried Treasure","Chickens"]],
+  ["Lagoon of Whispers","D-12","shores","island",135,462,"Misty haunted lagoon.",["Bounty Skulls","Skeletons","Buried Treasure"]],
+  ["Lonely Isle","G-8","shores","island",250,308,"Lonely rocky outcrop.",["Buried Treasure","Resources"]],
+  ["Mermaid's Hideaway","B-13","shores","island",58,500,"Hidden mermaid cove.",["Buried Treasure","Mermaid Gem","Resources"]],
+  ["Twin Groves","I-8","shores","island",327,308,"Twin rocky groves.",["Buried Treasure","Resources"]],
+  ["Old Salts Atoll","F-13","shores","island",212,500,"Remote atoll.",["Buried Treasure","Resources"]],
+
+  // ANCIENT ISLES
+  ["Chicken Isle","I-16","ancient","island",327,615,"Chickens roam freely here.",["Chickens x3","Resources","Buried Treasure"]],
+  ["Fools Lagoon","I-14","ancient","island",327,538,"A lagoon that fools many pirates.",["Buried Treasure","Resources"]],
+  ["Castaway Isle","K-14","ancient","island",404,538,"Deserted island with skeleton patrol.",["Buried Treasure","Skeletons","Resources"]],
+  ["Crook's Hollow","M-16","ancient","island",481,615,"Twisting caves full of danger.",["Bounty Skulls","Buried Treasure","Skeletons","Merchant Crates","Riddle Map"]],
+  ["Paradise Spring","L-17","ancient","island",442,654,"Crystal clear spring island.",["Buried Treasure","Resources","Pigs"]],
+  ["Plunder Valley","G-16","ancient","island",250,615,"Rich valley full of plunder.",["Buried Treasure","Merchant Crates","Snakes","Riddle Map"]],
+  ["Discovery Ridge","E-17","ancient","island",173,654,"Discovery awaits here.",["Buried Treasure","Riddle Map","Resources"]],
+  ["Devil's Ridge","P-19","ancient","island",596,731,"Treacherous volcanic ridge.",["Skeletons","Bounty Skulls","Buried Treasure"]],
+  ["Booty Isle","K-20","ancient","island",404,769,"Booty everywhere you look.",["Buried Treasure","Riddle Map","Merchant Crates","Pigs"]],
+  ["Cutlass Cay","M-18","ancient","island",481,692,"Sharp rocky cay.",["Buried Treasure","Skeletons","Resources"]],
+  ["Mutineer Rock","N-19","ancient","island",519,731,"Site of an ancient mutiny.",["Bounty Skulls","Skeletons","Buried Treasure"]],
+  ["Barnacle Cay","O-15","ancient","island",558,577,"Barnacle-covered rocky cay.",["Buried Treasure","Resources"]],
+  ["Lookout Point","I-20","ancient","island",327,769,"High vantage point island.",["Buried Treasure","Bounty Skulls","Skeletons"]],
+  ["Old Salts Atoll (AI)","F-18","ancient","island",212,692,"Ancient atoll.",["Buried Treasure","Resources"]],
+
+  // THE WILDS
+  ["Marauder's Arch","Q-3","wilds","island",635,115,"Arch formation in the dark Wilds.",["Buried Treasure","Bounty Skulls","Resources"]],
+  ["Black Sand Atoll","O-3","wilds","island",558,115,"Dark volcanic sands.",["Buried Treasure","Resources","Snakes"]],
+  ["Old Faithful Isle","M-4","wilds","island",481,154,"Reliable supply island.",["Buried Treasure","Resources","Chickens"]],
+  ["Blind Man's Lagoon","N-6","wilds","island",519,231,"Fog-shrouded lagoon.",["Buried Treasure","Bounty Skulls","Skeletons"]],
+  ["Plunderer's Plight","Q-6","wilds","island",635,231,"Dangerous plundering spot.",["Buried Treasure","Merchant Crates","Skeletons"]],
+  ["Black Water Enclave","R-5","wilds","island",673,192,"Dark water pirate hideout.",["Bounty Skulls","Skeletons","Buried Treasure"]],
+  ["Kraken's Fall","R-12","wilds","island",673,462,"Where Krakens left their mark.",["Buried Treasure","Bounty Skulls","Riddle Map"]],
+  ["Liar's Backbone","S-11","wilds","island",712,423,"Twisted rocky spine island.",["Buried Treasure","Skeletons","Resources"]],
+  ["Rapier Cay","R-8","wilds","island",673,308,"Sharp like a rapier.",["Buried Treasure","Resources"]],
+  ["Sharkbait Cove","R-14","wilds","island",673,538,"Sharks circle this cove.",["Buried Treasure","Bounty Skulls","Riddle Map"]],
+  ["Thieves' Haven","P-16","wilds","island",596,615,"Hidden pirate haven.",["Buried Treasure","Bounty Skulls","Skeletons","Riddle Map"]],
+
+  // DEVIL'S ROAR
+  ["Ashen Reaches","V-23","roar","island",827,885,"Ash-covered volcanic shores.",["Volcanic Treasure","Ashen Chests","Resources"]],
+  ["Brimstone Rock","X-18","roar","island",904,692,"Constant volcanic eruptions.",["Volcanic Treasure","Ashen Bounty Skull","Ashen Chest"]],
+  ["Cinder Islet","U-14","roar","island",789,538,"Small volcanic islet.",["Volcanic Treasure","Resources"]],
+  ["Fetcher's Rest","V-12","roar","island",827,462,"Brief rest before the fire.",["Volcanic Treasure","Resources"]],
+  ["Flame's End","V-19","roar","island",827,731,"The very edge of fire.",["Volcanic Treasure","Ashen Chests","Skeletons"]],
+  ["Flintlock Peninsula","W-14","roar","island",865,538,"Gunpowder-heavy island.",["Volcanic Treasure","Ashen Bounty","Resources"]],
+  ["Glowstone Cay","Z-18","roar","island",981,692,"Glowing mysterious stone.",["Volcanic Treasure","Ashen Chests","Resources"]],
+  ["Magma's Tide","Y-20","roar","island",942,769,"Lava meets the ocean.",["Volcanic Treasure","Ashen Chest","Skeletons"]],
+  ["Ruby's Fall","W-22","roar","island",865,846,"Crimson waterfall island.",["Volcanic Treasure","Resources","Ashen Chest"]],
+
+  // FORTS
+  ["Skull Keep","E-10","shores","fort",173,385,"Shores of Plenty skeleton fortress.",["Skeleton Fort","Vault Key","Captain's Chest","Bounty Skulls"]],
+  ["Whispering Cay","B-5","shores","fort",58,192,"Whispering skeletons guard the vault.",["Skeleton Fort","Vault Key","Bounty Skulls"]],
+  ["Fort of the Damned","N-13","ancient","fort",519,500,"Special fortress powered by Flames of Fate.",["Fort of the Damned","Ritual Skull","Flames of Fate","Reaper's Chest"]],
+  ["Crow's Nest Fortress","Q-9","wilds","fort",635,346,"High vantage fort in the Wilds.",["Skeleton Fort","Vault Key","Captain's Chest"]],
+  ["The Sunken Kingdom","T-11","wilds","fort",750,423,"Ancient sunken ruin.",["Skeleton Fort","Vault Key"]],
+  ["Molten Sands Fortress","X-22","roar","fort",904,846,"Volcanic skeleton fortress.",["Skeleton Fort","Vault Key","Captain's Chest","Volcanic Hazards"]],
+
+  // SEAPOSTS
+  ["Stephen's Spoils","F-10","shores","seapost",212,385,"Shores seapost vendor.",["Buy/Sell Fish","Resources","Merchant Crates"]],
+  ["Brian's Bazaar","L-12","ancient","seapost",442,462,"Ancient Isles trade post.",["Buy/Sell Fish","Resources"]],
+  ["Derek's Discourse","P-8","wilds","seapost",596,308,"Wilds fishing post.",["Buy/Sell Fish","Resources"]],
+  ["Royce's Retreat","T-17","roar","seapost",750,654,"Devil's Roar trader.",["Buy/Sell Fish","Volcanic Resources"]],
+];
+
+var SHOW = {outpost:true,island:true,fort:true,seapost:true};
+
+var REGION_COLORS = {
+  shores:{bg:"rgba(42,154,106,.15)",border:"rgba(42,154,106,.4)",text:"#2ab87a",name:"Shores of Plenty"},
+  ancient:{bg:"rgba(200,134,26,.15)",border:"rgba(200,134,26,.4)",text:"#c8861a",name:"Ancient Isles"},
+  wilds:{bg:"rgba(90,138,58,.15)",border:"rgba(90,138,58,.4)",text:"#5a8a3a",name:"The Wilds"},
+  roar:{bg:"rgba(232,92,58,.15)",border:"rgba(232,92,58,.4)",text:"#e85c3a",name:"Devil's Roar"},
+  neutral:{bg:"rgba(106,106,138,.15)",border:"rgba(106,106,138,.4)",text:"#8a8ab0",name:"Neutral"}
 };
 
-// Map locations [name, grid, region, type, x%, y%, description, features]
-const LOCATIONS = [
-  // ── OUTPOSTS ──
-  ["Golden Sands Outpost","D-8","shores","outpost",22,25,"The main outpost for the Shores of Plenty.",["Gold Hoarders","Order of Souls","Merchant Alliance","Shipwright","Tavern"]],
-  ["Sanctuary Outpost","C-14","shores","outpost",14,42,"Peaceful northern outpost.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
-  ["Plunder Outpost","J-9","ancient","outpost",36,28,"Gateway to the Ancient Isles.",["All Trading Companies","Shipwright","Tavern"]],
-  ["Ancient Spire Outpost","H-21","ancient","outpost",30,66,"Southern ancient isles hub.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
-  ["Galleon's Grave Outpost","Q-11","wilds","outpost",62,36,"Main Wilds outpost.",["All Trading Companies","Shipwright","Tavern"]],
-  ["Morrow's Peak Outpost","U-20","roar","outpost",79,62,"Only outpost in the Devil's Roar.",["All Trading Companies","Shipwright","Tavern","Weaponsmith"]],
-  ["The Reaper's Hideout","K-9","neutral","outpost",39,27,"Mysterious faction hideout — no map until unlocked.",["Reaper's Chest","Reaper's Bounty","Masked Stranger"]],
+var DOT_COLORS = {outpost:"#f0b429",island:"#3fc9e0",fort:"#e85c3a",seapost:"#a0c030"};
 
-  // ── SHORES OF PLENTY ISLANDS ──
-  ["Crescent Isle","B-9","shores","island",10,28,"Small crescent-shaped island. Great for buried treasure.",["Buried Treasure","Pigs","Resources"]],
-  ["Lone Cove","H-6","shores","island",28,18,"Quiet cove with resources.",["Buried Treasure","Chickens"]],
-  ["Sailor's Bounty","G-3","shores","island",24,8,"Northern island rich in supplies.",["Buried Treasure","Snakes","Pigs"]],
-  ["Boulder Cay","G-5","shores","island",24,15,"Rocky small island.",["Buried Treasure","Resources"]],
-  ["Picaroon Palms","I-4","shores","island",32,12,"Palm-dotted sandy cay.",["Buried Treasure","Chickens","Resources"]],
-  ["Shiver Retreat","F-7","shores","island",21,22,"Cold rocky retreat.",["Buried Treasure","Resources"]],
-  ["Smuggler's Bay","E-6","shores","island",18,18,"Classic smuggler hideout.",["Buried Treasure","Pigs","Snakes"]],
-  ["Twin Groves","I-8","shores","island",34,25,"Twin rocky outcrops.",["Buried Treasure","Resources"]],
-  ["Cannon Cove","G-10","shores","island",25,32,"Island with cannon emplacements.",["Buried Treasure","Merchant Crates","Skeletons"]],
-  ["Old Salts Atoll","F-13","shores","island",22,41,"Quiet atoll.",["Buried Treasure","Resources"]],
-  ["Lagoon of Whispers","D-12","shores","island",14,38,"Misty haunted lagoon.",["Bounty Skulls","Skeletons","Buried Treasure"]],
-  ["Lonely Isle","G-8","shores","island",25,25,"Lonely rocky outcrop.",["Buried Treasure","Resources"]],
-  ["Mermaid's Hideaway","B-13","shores","island",8,41,"Mermaid secrets await.",["Buried Treasure","Resources","Mermaid Gem"]],
-
-  // ── ANCIENT ISLES ISLANDS ──
-  ["Chicken Isle","I-16","ancient","island",32,50,"Chicken paradise.",["Chickens x3","Resources","Buried Treasure"]],
-  ["Fools Lagoon","I-14","ancient","island",32,43,"Lagoon of fools.",["Buried Treasure","Resources"]],
-  ["Castaway Isle","K-14","ancient","island",38,43,"Deserted castaway island.",["Buried Treasure","Skeletons","Resources"]],
-  ["Crook's Hollow","M-16","ancient","island",45,50,"Twisting hollow caves.",["Bounty Skulls","Buried Treasure","Skeletons","Merchant Crates"]],
-  ["Paradise Spring","L-17","ancient","island",42,53,"Crystal clear spring.",["Buried Treasure","Resources","Pigs"]],
-  ["Plunder Valley","G-16","ancient","island",24,50,"Rich valley full of plunder.",["Buried Treasure","Merchant Crates","Snakes","Riddle Map"]],
-  ["Discovery Ridge","E-17","ancient","island",18,53,"Discovery awaits at every turn.",["Buried Treasure","Riddle Map","Resources"]],
-  ["Devil's Ridge","P-19","ancient","island",60,60,"Treacherous volcanic ridge.",["Skeletons","Bounty Skulls","Buried Treasure"]],
-  ["Booty Isle","K-20","ancient","island",38,63,"Booty everywhere!",["Buried Treasure","Riddle Map","Merchant Crates","Pigs"]],
-  ["Cutlass Cay","M-18","ancient","island",45,57,"Sharp rocky cay.",["Buried Treasure","Skeletons","Resources"]],
-  ["Mutineer Rock","N-19","ancient","island",48,60,"Site of an ancient mutiny.",["Bounty Skulls","Skeletons","Buried Treasure"]],
-  ["Old Salts Atoll","F-18","ancient","island",21,57,"Ancient atoll.",["Buried Treasure","Resources"]],
-  ["Barnacle Cay","O-15","ancient","island",56,47,"Barnacle-covered rocks.",["Buried Treasure","Resources"]],
-  ["Lookout Point","I-20","ancient","island",32,63,"High vantage point.",["Buried Treasure","Bounty Skulls","Skeletons"]],
-
-  // ── WILDS ISLANDS ──
-  ["Marauder's Arch","Q-3","wilds","island",63,8,"Arch formation in the dark Wilds.",["Buried Treasure","Bounty Skulls","Resources"]],
-  ["Black Sand Atoll","O-3","wilds","island",57,8,"Dark volcanic sands.",["Buried Treasure","Resources","Snakes"]],
-  ["Old Faithful Isle","M-4","wilds","island",47,12,"Reliable resource island.",["Buried Treasure","Resources","Chickens"]],
-  ["Blind Man's Lagoon","N-6","wilds","island",51,18,"Fog-shrouded lagoon.",["Buried Treasure","Bounty Skulls","Skeletons"]],
-  ["Plunderer's Plight","Q-6","wilds","island",63,18,"Plundering is never easy here.",["Buried Treasure","Merchant Crates","Skeletons"]],
-  ["Black Water Enclave","R-5","wilds","island",66,15,"Dark water hideout.",["Bounty Skulls","Skeletons","Buried Treasure"]],
-  ["Kraken's Fall","R-12","wilds","island",66,38,"Where Krakens leave their mark.",["Buried Treasure","Bounty Skulls","Riddle Map"]],
-  ["Liar's Backbone","S-11","wilds","island",70,34,"Twisted rocky spine.",["Buried Treasure","Skeletons","Resources"]],
-  ["Rapier Cay","R-8","wilds","island",66,25,"Sharp like a rapier.",["Buried Treasure","Resources"]],
-  ["Sharkbait Cove","R-14","wilds","island",66,44,"Sharks circle this cove.",["Buried Treasure","Bounty Skulls","Riddle Map"]],
-  ["Thieves' Haven","P-16","wilds","island",60,50,"Hidden pirate haven.",["Buried Treasure","Bounty Skulls","Skeletons","Riddle Map"]],
-
-  // ── DEVIL'S ROAR ISLANDS ──
-  ["Ashen Reaches","V-23","roar","island",82,73,"Ash-covered volcanic shores.",["Volcanic Treasure","Ashen Chests","Resources"]],
-  ["Brimstone Rock","X-18","roar","island",88,57,"Constant volcanic eruptions.",["Volcanic Treasure","Ashen Bounty","Ashen Chest"]],
-  ["Cinder Islet","U-14","roar","island",79,44,"Small volcanic islet.",["Volcanic Treasure","Resources"]],
-  ["Fetcher's Rest","V-12","roar","island",82,38,"Brief rest before the fire.",["Volcanic Treasure","Resources"]],
-  ["Flame's End","V-19","roar","island",82,60,"The very edge of fire.",["Volcanic Treasure","Ashen Chests","Skeletons"]],
-  ["Flintlock Peninsula","W-14","roar","island",85,44,"Gunpowder island.",["Volcanic Treasure","Ashen Bounty","Resources"]],
-  ["Glowstone Cay","Z-18","roar","island",95,57,"Glowing mysterious stone.",["Volcanic Treasure","Ashen Chests","Resources"]],
-  ["Magma's Tide","Y-20","roar","island",92,63,"Lava meets the sea.",["Volcanic Treasure","Ashen Chest","Skeletons"]],
-  ["Ruby's Fall","W-22","roar","island",85,70,"Crimson waterfall.",["Volcanic Treasure","Resources","Ashen Chest"]],
-  ["Molten Sands Fortress","X-22","roar","fort",89,70,"Volcanic skeleton fortress.",["Skeleton Fort","Vault Key","Captain's Chest","Volcanic Hazards"]],
-
-  // ── FORTS ──
-  ["Skull Keep","E-10","shores","fort",18,32,"Spooky skull-themed fort.",["Skeleton Fort","Vault Key","Captain's Chest"]],
-  ["Whispering Cay","B-5","shores","fort",9,15,"Whispering skeletons guard the vault.",["Skeleton Fort","Vault Key","Bounty Skulls"]],
-  ["Fort of the Damned","N-13","ancient","fort",51,41,"Special fortress powered by Flames of Fate.",["Fort of the Damned","Ritual Skull","Flames of Fate","Reaper's Chest"]],
-  ["Crow's Nest Fortress","Q-9","wilds","fort",63,28,"High crow's nest vantage fort.",["Skeleton Fort","Vault Key","Captain's Chest"]],
-  ["The Sunken Kingdom","T-11","wilds","fort",74,34,"Ancient sunken ruin.",["Skeleton Fort","Vault Key"]],
-  ["Old Boot Fort","N-13","ancient","fort",50,40,"Former skeleton stronghold, now Fort of the Damned.",["Skeleton Fort","Reaper's Chest"]],
-
-  // ── SEAPOSTS ──
-  ["Stephen's Spoils","F-10","shores","seapost",21,32,"Seapost vendor.",["Buy/Sell Fish","Resources","Merchant Crates"]],
-  ["Brian's Bazaar","L-12","ancient","seapost",42,38,"Bountiful Seapost.",["Buy/Sell Fish","Resources"]],
-  ["Derek's Discourse","P-8","wilds","seapost",60,25,"Wilds trade post.",["Buy/Sell Fish","Resources"]],
-  ["Royce's Retreat","T-17","roar","seapost",76,53,"Devil's Roar trader.",["Buy/Sell Fish","Volcanic Resources"]],
+// Voyages
+var VOYAGES = [
+  {id:"xmarks",cat:"gold",icon:"🗺️",name:"X Marks the Spot",diff:1,
+   sub:"Gold Hoarders",
+   steps:["Buy an <b>X Marks the Spot Voyage</b> from the Gold Hoarders rep at any Outpost and vote it at the ship's voyage table.",
+          "Study your <b>Treasure Map</b> — it shows an island silhouette. Match the shape to your in-game atlas to identify which island.",
+          "Sail to the island. Walk to the location marked with an X on the map, matching it to real landmarks around you.",
+          "Stand on the X, equip your <b>Shovel</b> and dig. You may need to dig several times if the chest is buried deep.",
+          "Return the chest to the <b>Gold Hoarders rep</b> at any Outpost. Higher value chests mean more gold and reputation."],
+   tip:"Match island map coordinates (e.g. G-10) to the top of your in-game map. Rotate your phone to match the orientation of the treasure map silhouette."},
+  {id:"riddle",cat:"gold",icon:"🔍",name:"Riddle Maps",diff:2,
+   sub:"Gold Hoarders",
+   steps:["Riddle voyages give you <b>text clues</b> describing an island's landmarks. They only appear on the 25 large islands.",
+          "Read each clue carefully — e.g. <b>'North of the crooked palm, 8 paces East'</b>. Identify the island from the clues or your map.",
+          "Navigate to the island. Find the named landmark, then walk in the stated direction counting your paces.",
+          "When you're in the right spot, a <b>dig prompt</b> will appear on screen. Dig for treasure!",
+          "Chain multiple clue steps until you reach the final buried chest. The last clue often says 'X marks the spot'."],
+   tip:"Riddle Maps only work on LARGE islands. Common landmarks: twin palm trees, a broken mast, a waterfall, a skeleton lying on the ground. Study each island's unique features."},
+  {id:"bounty",cat:"order",icon:"💀",name:"Skeleton Bounty Voyage",diff:2,
+   sub:"Order of Souls",
+   steps:["Buy an <b>Order of Souls Voyage</b> and vote it at the table. Your map will mark a <b>Skeleton Captain</b> on a specific island.",
+          "Sail to the island. Skeleton Captains wander the beaches and caves — explore the whole island if needed.",
+          "<b>Types of Skeletons:</b> Regular (sword/gun), Gold Skeletons (slow, splash water first), Shadow Skeletons (invisible at night, use lantern), Plant Skeletons (plant on them).",
+          "The Captain drops a glowing <b>Bounty Skull</b> when defeated. Grab it before anyone else can!",
+          "Return the Skull to the <b>Order of Souls rep</b> at any Outpost. Higher tier captains drop more valuable skulls."],
+   tip:"Gold Skeletons are immune to swords until wet — splash a bucket of water or shoot them with a blunderbuss first. Bounty Skulls glow, making them visible through ship walls at night!"},
+  {id:"merchant",cat:"merchant",icon:"📦",name:"Merchant Cargo Voyage",diff:2,
+   sub:"Merchant Alliance",
+   steps:["Buy a <b>Merchant Alliance Voyage</b>. You'll get an order listing specific animals or cargo and a delivery outpost.",
+          "<b>Animal voyages:</b> Buy empty crates from the Merchant. Find the animal on the listed island (Chickens, Pigs, Snakes).",
+          "Catching chickens: <b>Crouch and walk slowly</b> behind them, then press interact. Pigs: just approach them. Snakes: play your instrument first to calm them.",
+          "Keep animals <b>alive</b> — pigs get hungry (feed fruit), snakes get angry if disturbed. Never put a snake and pig crate near each other!",
+          "Deliver all items to the <b>Merchant Alliance rep</b> at the target outpost before the timer expires."],
+   tip:"As a Merchant Emissary, trade route map markers appear showing premium-paying outposts. Fresh deliveries earn a bonus — don't dawdle!"},
+  {id:"storage",cat:"merchant",icon:"📫",name:"Storage Crate Delivery",diff:1,
+   sub:"Merchant Alliance",
+   steps:["Storage Crate voyages require picking up sealed crates from one outpost and delivering them to another.",
+          "The crate is typically near the Merchant Alliance post — <b>look for glowing crates on the dock</b>.",
+          "Load the crate onto your ship carefully — it can fall into the water and sink!",
+          "Sail to the destination outpost and carry the crate to the Merchant Alliance rep.",
+          "Multiple storage crates in one voyage earn good rep — stack them efficiently on deck."],
+   tip:"Storage crates are large and awkward. You can only carry one at a time. Use a rowboat to ferry crates to your ship from a dock quickly."},
+  {id:"athena",cat:"athena",icon:"🌊",name:"Athena's Voyage",diff:5,
+   sub:"Athena's Fortune — Pirate Legends Only",
+   steps:["Requires <b>Pirate Legend status</b> — reach level 50 in Gold Hoarders, Merchant Alliance, AND Order of Souls.",
+          "Access the <b>Legend Hideout</b>: play your concertina near a specific tavern post — a secret door opens beneath the tavern.",
+          "Purchase an Athena's Voyage. It combines buried treasure, bounty skulls, AND cargo objectives in one voyage.",
+          "Complete all objectives. Prioritize efficiency — the Chest of Legends is worth massive gold.",
+          "Turn in the <b>Chest of Legends</b> to the Mysterious Stranger in any tavern."],
+   tip:"Always raise your Athena's Fortune Emissary Flag first — the 5x multiplier at Grade 5 can triple your gold earnings!"},
+  {id:"talltale1",cat:"tall",icon:"📿",name:"The Shroudbreaker",diff:3,
+   sub:"Tall Tale — Chapter 1",
+   steps:["Start from the <b>Mysterious Stranger</b> in any tavern. Vote on 'The Shroudbreaker' journal.",
+          "Sail to <b>Plunder Valley (G-16)</b>. Find the ancient stone vault structure on the island.",
+          "Solve the <b>totem puzzle</b> — match totems around the vault entrance to symbols in your in-hand journal.",
+          "Inside the vault, collect the <b>Stone of a Forgotten Soul</b> and follow journal clues to locate hidden islands.",
+          "Complete the chapter to earn the Shroudbreaker — you'll need it for the final Shores of Gold tale!"],
+   tip:"Tall Tales save progress at checkpoints per session. Share your journal (drop it) with crewmates so everyone can read clues simultaneously — teamwork is essential!"},
+  {id:"talltale2",cat:"tall",icon:"🏝️",name:"Shores of Gold (Final)",diff:5,
+   sub:"Tall Tale — Final Chapter",
+   steps:["Complete <b>all 9 Tall Tales</b> in the Shores of Gold arc first (The Shroudbreaker through Heart of Fire).",
+          "With the completed Shroudbreaker, the <b>Devil's Shroud</b> parts to reveal Tribute Peak (northeast map).",
+          "Navigate through the shroud to <b>Tribute Peak</b>. Face the Guardian of the Shroud.",
+          "Solve the final ancient puzzle to unlock the legendary vault and claim the Shores of Gold.",
+          "Earn the <b>Pirate Legend cosmetics and title</b> for completing the full arc!"],
+   tip:"Bring a full crew of 4 for this fight. Every crewmate needs their own completed Shroudbreaker. Stock 20+ bananas and full cannonballs before attempting."},
+  {id:"skelffort",cat:"world",icon:"💀",name:"Skeleton Fort",diff:3,
+   sub:"World Event",
+   steps:["A giant <b>skull cloud</b> appears over a fortress — everyone on the server can see it. Sail toward it.",
+          "Waves of skeletons spawn as you approach. Clear each wave — the number of waves depends on the fort.",
+          "Defeat the <b>Fort Captain</b> — he's the toughest skeleton and holds the <b>Vault Key</b>.",
+          "Use the key to open the Vault. Inside is a <b>massive haul</b>: stronghold chests, skulls, crates, and more.",
+          "Load treasure onto your ship FAST — other crews can attack once the skull cloud disappears!"],
+   tip:"The skull cloud vanishes when you kill the captain, before the vault opens. Rivals won't see the cloud but CAN still attack. Always post a lookout at the crow's nest!"},
+  {id:"flameheart",cat:"world",icon:"🔥",name:"Flameheart — Ghost Fleet",diff:4,
+   sub:"World Event",
+   steps:["A giant <b>flaming skull appears in the sky</b> — Captain Flameheart's ghost fleet is summoned.",
+          "Three waves of ghost ships approach. They fire powerful cursed cannonballs and are faster than normal ships.",
+          "<b>Ghost ships take extra fire damage</b> — bring firebombs! Shoot them from cannons or throw by hand.",
+          "Each wave escalates. Final wave has armored Ghost Frigates — attack from the side, avoid head-on.",
+          "Defeating all waves rewards a <b>Chest of Rage, Stronghold Chest</b>, and other high-value items."],
+   tip:"Use chainshot to destroy ghost ship masts — slow them down, then firebomb the hull. Coordinate crew to keep your own ship repaired between enemy volleys."},
+  {id:"kraken",cat:"world",icon:"🐙",name:"Kraken Attack",diff:4,
+   sub:"World Event",
+   steps:["The Kraken appears randomly — <b>the water turns pitch black</b> around your ship. You can't sail away — fight!",
+          "Tentacles wrap around the ship. Shoot them with cannons or hack them with a sword to free the ship.",
+          "<b>Some tentacles grab crew members</b> — teammates must shoot the tentacle to free them before they're eaten.",
+          "Constant leaks will flood your ship — designate <b>one crew member to bail water only</b> during the fight.",
+          "Defeat all tentacles. The Kraken drops <b>Kraken Meat and Kraken Trophy</b> floating on the water surface."],
+   tip:"Chainshot severs tentacles fastest. The Kraken opens its mouth on tentacles — shoot inside for bonus damage. Fire quickly — flooding ships sink fast!"},
+  {id:"megalodon",cat:"world",icon:"🦈",name:"Megalodon Encounter",diff:3,
+   sub:"World Event",
+   steps:["Five Megalodons roam the seas. <b>Listen for eerie music</b> — it signals a Meg approaching your ship.",
+          "The five types: <b>Hungering One</b> (common), Crested Queen, Ancient Terror, Shadowmaw, and the ultra-rare <b>Shrouded Ghost</b>.",
+          "The Meg circles your ship, then charges. <b>Turn your ship sideways</b> and fire cannons at its side as it passes.",
+          "Never point your bow at it — the Meg will chomp your nose and deal massive hull damage.",
+          "Defeat it for <b>Megalodon Treasure</b>. A Shrouded Ghost trophy sells for enormous gold!"],
+   tip:"The Shrouded Ghost (all white) is the rarest creature in SoT — many players with 1,000+ hours never see one. Defeating it and turning in the trophy is a top achievement!"},
 ];
 
-// Missions / Voyages data
-const MISSIONS = [
-  {
-    id:"x-marks",faction:"gold",category:"Gold Hoarders",icon:"🗺️",name:"X Marks the Spot",
-    difficulty:1,
-    steps:[
-      "Purchase a <em>Gold Hoarders Voyage</em> from a Gold Hoarders representative at any Outpost.",
-      "Look at your <em>Treasure Map</em> — it shows an island shape. Match it to your in-game map to identify the island.",
-      "Sail to the island. Match landmarks on the map to pinpoint the <em>X location</em> on the ground.",
-      "Stand on the X, equip your <em>shovel</em>, and dig. Keep digging if it's deep!",
-      "Return the chest to the <em>Gold Hoarders</em> at any Outpost for gold & reputation."
-    ],
-    tip:"Use the grid coordinates on the in-game map. The island outline on treasure maps is drawn as if looking down — rotate your phone to match angles."
-  },
-  {
-    id:"riddle",faction:"gold",category:"Gold Hoarders",icon:"🔍",name:"Riddle Maps",
-    difficulty:2,
-    steps:[
-      "Riddles are <em>text clues</em> describing landmarks on large islands only.",
-      "Common clues: <em>'North of the palm tree'</em>, <em>'3 paces West of the dead tree'</em>, or landmark names specific to that island.",
-      "Navigate to the island described. Walk from the named landmark in the direction given, counting paces.",
-      "When you're in the right spot, the <em>dig prompt</em> appears. Dig for your treasure!",
-      "Chain multiple clue steps until you reach <em>'X marks the spot.'</em>"
-    ],
-    tip:"Riddle Maps only appear on LARGE islands (25 total). If your map clue mentions 'the twin peaks' — that's a specific large island landmark."
-  },
-  {
-    id:"bounty",faction:"order",category:"Order of Souls",icon:"💀",name:"Skeleton Bounty Voyage",
-    difficulty:2,
-    steps:[
-      "Buy an <em>Order of Souls Voyage</em>. Vote it at the ship's voyage table.",
-      "The bounty targets a <em>Skeleton Captain</em> on a specific island.",
-      "Sail to the island. Most captains wander the beaches or caves — explore thoroughly.",
-      "Skeleton Captains are tougher than regular skeletons — bring plenty of <em>bananas and cannonballs</em>.",
-      "The captain drops a glowing <em>Bounty Skull</em> when defeated. Bring it back to the Order of Souls at any Outpost."
-    ],
-    tip:"Shadow Skeletons (invisible in moonlight) need a blast of your Blunderbuss or a lantern to become visible. Gold Skeletons are slow but tough — splash them with water first!"
-  },
-  {
-    id:"merchant",faction:"merchant",category:"Merchant Alliance",icon:"📦",name:"Cargo/Animal Voyage",
-    difficulty:2,
-    steps:[
-      "Buy a <em>Merchant Alliance Voyage</em>. You'll be tasked to collect specific animals or crates.",
-      "<em>Animal Voyages:</em> Buy empty crates from the Merchant. Find the animal type (Chickens, Pigs, Snakes) on the listed island.",
-      "Use the appropriate crate to catch the animal. <em>Tip: crouch behind animals for chickens, then press interact.</em>",
-      "Keep animals alive — they die if you take damage with them in hand or from explosions.",
-      "Deliver to the <em>Merchant Alliance rep</em> at the target Outpost before the timer expires."
-    ],
-    tip:"Pigs get hungry — feed them fruit. Snakes hiss when disturbed — play your instrument to calm them before crating. Never put a snake near a pig!"
-  },
-  {
-    id:"athena",faction:"athena",category:"Athena's Fortune",icon:"🌊",name:"Athena's Voyage",
-    difficulty:4,
-    steps:[
-      "Must be <em>Pirate Legend</em> (level 50 in 3 factions) to access Athena voyages.",
-      "Purchase the Voyage from <em>Athena's Fortune</em> in the Legend Hideout (secret location under a tavern).",
-      "Complete <em>multiple objectives</em>: X marks, bounty skulls, cargo — all in one voyage.",
-      "Combine your rewards with a <em>Chest of Legends</em> for maximum gold.",
-      "Turn in at the <em>Mysterious Stranger</em> in any tavern."
-    ],
-    tip:"Athena voyages earn Emissary Grade multipliers up to 5x. Always raise your Athena's Fortune Emissary flag before turning in!"
-  },
-  {
-    id:"tall-tale-1",faction:"tall",category:"Tall Tales",icon:"📿",name:"The Shroudbreaker",
-    difficulty:3,
-    steps:[
-      "Start from the <em>Mysterious Stranger</em> in any tavern — read 'The Legends of the Veil' book.",
-      "Sail to <em>Plunder Valley</em> (G-16) to find the first vault. Look for the ancient stone structure.",
-      "Solve the <em>totem puzzle</em> — match the totems around the vault entrance to the symbols in your journal.",
-      "Inside the vault, find medallions. Match them to the stone carvings to unlock the Shroudbreaker.",
-      "The journey continues across <em>5 chapters</em> — each book page unlocks a new location."
-    ],
-    tip:"Tall Tales can be replayed and have checkpoints. Share the journal with your crew so everyone can track clues!"
-  },
-  {
-    id:"tall-tale-2",faction:"tall",category:"Tall Tales",icon:"🏝️",name:"The Shores of Gold",
-    difficulty:5,
-    steps:[
-      "Complete <em>all 9 Tall Tales</em> in the Shores of Gold arc first.",
-      "The final tale takes you to <em>Tribute Peak</em> — the legendary Shores of Gold island.",
-      "Use the completed Shroudbreaker to part the <em>Devil's Shroud</em> and reach the island.",
-      "Face the Guardian of the Shroud and solve the final ancient puzzle to unlock the vault.",
-      "Earn the <em>Legendary title</em> and unique cosmetics for completing the full arc!"
-    ],
-    tip:"This is the hardest content in SoT. Bring a full crew of 4 and plenty of supplies. Each player needs their own Shroudbreaker."
-  },
-  {
-    id:"skeleton-fort",faction:"world",category:"World Events",icon:"💀",name:"Skeleton Fort",
-    difficulty:3,
-    steps:[
-      "A large <em>skull cloud</em> appears over a fortress — all players on the server can see it.",
-      "Sail to the fortress. Waves of <em>Skeleton enemies</em> attack as you approach.",
-      "Defeat all skeleton waves including the <em>Fort Captain</em> — he holds the Vault Key!",
-      "Use the key to open the <em>Vault</em> — inside is a massive haul of treasure chests.",
-      "Be careful — other crews can attack you while you loot. Always watch the horizon!"
-    ],
-    tip:"The skull cloud disappears when you beat the captain but before you open the vault — other players won't see you finishing it. Move treasure to your ship quickly and sail away!"
-  },
-  {
-    id:"meg",faction:"world",category:"World Events",icon:"🦈",name:"Megalodon Encounter",
-    difficulty:3,
-    steps:[
-      "Five Megalodons roam the seas: <em>Shrouded Ghost, Shadowmaw, Ancient Terror, Crested Queen, Hungering One.</em>",
-      "They appear randomly in open water — watch for the ominous music cue.",
-      "Circle the Meg to attack its sides — face it head on and it will chomp your ship's nose.",
-      "Hit it with cannons repeatedly between its attacks. Heal the ship with buckets!",
-      "Defeating a Meg drops <em>Megalodon Treasure</em> — trophies and chests worth lots of gold."
-    ],
-    tip:"The Shrouded Ghost is the rarest Meg (only white one) — many players play 1000+ hours without seeing one. Trophies sell for massive gold!"
-  },
-  {
-    id:"kraken",faction:"world",category:"World Events",icon:"🐙",name:"Kraken Attack",
-    difficulty:4,
-    steps:[
-      "The Kraken appears randomly — the water turns <em>black around your ship</em> as warning.",
-      "Tentacles wrap around your ship — shoot them with cannons or cut them with a sword.",
-      "Some tentacles will grab crew and pull them off — teammates must shoot to free them.",
-      "Keep bailing water — the Kraken causes constant leaks. Designate one crew to bail only.",
-      "Defeat all tentacles to drive away the Kraken. It drops <em>Kraken Treasure</em> on the water surface."
-    ],
-    tip:"Use chainshot ammo to quickly sever tentacles. Keep your cannons stocked — you need sustained fire. Defeat it fast to minimize flooding."
-  },
-  {
-    id:"flameheart",faction:"world",category:"World Events",icon:"🔥",name:"Flameheart (Ghost Fleet)",
-    difficulty:4,
-    steps:[
-      "A giant flaming skull appears in the sky — <em>Captain Flameheart</em> calls his Ghost Fleet.",
-      "Three waves of <em>ghost ships</em> must be defeated. They shoot powerful ghostly cannonballs.",
-      "Ghost ships take <em>extra damage from firebombs</em> thrown at their hull.",
-      "Each wave gets harder. The final wave includes armored Ghost Frigates — attack from the side.",
-      "Defeating all waves rewards <em>Chest of Rage, Stronghold Chest</em>, and other valuables."
-    ],
-    tip:"Bring plenty of firebombs! Shoot them from the cannon OR throw them by hand when boarding. The fire damage stacks up quickly."
-  },
+// Factions
+var FACTIONS = [
+  {id:"gh",cls:"gh",icon:"💰",name:"Gold Hoarders",tag:"Treasure Maps, Riddles & Buried Chests",
+   color:"#f0b429",bar:"linear-gradient(90deg,#c8861a,#f0b429)",
+   bg:"linear-gradient(135deg,#1a1000,#2a1a00)",
+   tips:"Always raise your <b>Gold Hoarders Emissary Flag</b> before starting — up to 5x multiplier on all chests! Grade 5 Emissaries also reveal map markers for nearby treasure.",
+   voyages:["X Marks the Spot","Riddle Maps","Storage Crate Voyages","Gilded Voyages"],
+   ranks:[["Castaway",0],["Sailor",240],["Pirate",1040],["Seafarer",2640],["Merchant",5040],["Captain",9840],["Infamous",18240],["Hunter",29040],["Legendary","50+"]]},
+  {id:"ma",cls:"ma",icon:"📦",name:"Merchant Alliance",tag:"Cargo, Animals & Supply Runs",
+   color:"#2ab87a",bar:"linear-gradient(90deg,#1a9a60,#2ab87a)",
+   bg:"linear-gradient(135deg,#001a0e,#002a18)",
+   tips:"As a Merchant Emissary, trade route markers appear on your map showing which outposts pay premium for cargo. Deliver faster for freshness bonuses!",
+   voyages:["Animal Delivery Voyages","Cargo Voyages","Trade Route Missions"],
+   ranks:[["Castaway",0],["Sailor",340],["Pirate",1240],["Seafarer",3040],["Merchant",5840],["Captain",10640],["Infamous",19840],["Hunter",29640],["Legendary","50+"]]},
+  {id:"oos",cls:"oos",icon:"💀",name:"Order of Souls",tag:"Skeleton Bounties & Dark Magic",
+   color:"#9a6ad0",bar:"linear-gradient(90deg,#7a4ab0,#9a6ad0)",
+   bg:"linear-gradient(135deg,#100a1a,#1a1028)",
+   tips:"Bounty Skull value scales with rank — Villainous Skulls are worth 10x Foul Skulls. Order of Souls Emissaries can see skeleton captain locations on the world map!",
+   voyages:["Bounty Voyages","Master Bounty Voyages","Fort Bounties"],
+   ranks:[["Castaway",0],["Sailor",280],["Pirate",1080],["Seafarer",2680],["Merchant",5080],["Captain",9880],["Infamous",18280],["Hunter",29080],["Legendary","50+"]]},
+  {id:"af",cls:"af",icon:"🌊",name:"Athena's Fortune",tag:"Pirate Legends Only — The Ultimate Faction",
+   color:"#3fc9e0",bar:"linear-gradient(90deg,#1a90b0,#3fc9e0)",
+   bg:"linear-gradient(135deg,#00101e,#001a2e)",
+   tips:"Requires Pirate Legend (level 50 in 3 factions). The Hideout entrance: go to any tavern and play the <b>concertina</b> next to a specific post — a secret door opens beneath!",
+   voyages:["Athena's Voyage","Chest of Legends","Legend of the Veil"],
+   ranks:[["Castaway",0],["Sailor",1000],["Pirate",2500],["Seafarer",5000],["Merchant",8500],["Captain",13500],["Infamous",20000],["Hunter",28000],["Legendary","50+"]]},
+  {id:"rb",cls:"rb",icon:"⚰️",name:"Reaper's Bones",tag:"PvP, Stolen Flags & High-Risk Rewards",
+   color:"#e85c3a",bar:"linear-gradient(90deg,#c03a20,#e85c3a)",
+   bg:"linear-gradient(135deg,#1a0400,#2a0800)",
+   tips:"Steal Emissary Flags from defeated crews for massive rep bonuses! Reapers pay <b>DOUBLE</b> for chests from rival factions. The Reaper's Hideout only appears on your map at Emissary Grade 5.",
+   voyages:["Reaper's Chest Delivery","Emissary Flag Turnins","Reaper's Bounty"],
+   ranks:[["Castaway",0],["Sailor",200],["Pirate",900],["Seafarer",2500],["Merchant",4900],["Captain",9700],["Infamous",18100],["Hunter",28900],["Legendary","50+"]]},
+  {id:"hc",cls:"hc",icon:"🐟",name:"Hunter's Call",tag:"Fishing, Hunting & Cooking",
+   color:"#a0c030",bar:"linear-gradient(90deg,#708020,#a0c030)",
+   bg:"linear-gradient(135deg,#101400,#1a2000)",
+   tips:"Cook fish to <b>golden color</b> for maximum gold — burnt or raw fish sells for much less. Trophy fish (caught in rain, rare types) are worth huge gold. The Shrouded Ghost shark is the rarest item in the game!",
+   voyages:["Fishing (all fish types)","Animal Hunting","Cooking Challenges"],
+   ranks:[["Castaway",0],["Sailor",200],["Sailor II",600],["Sailor III",1200],["Seafarer",2400],["Merchant",4200],["Captain",7200],["Infamous",12000],["Hunter",18000],["Legendary","50+"]]}
 ];
 
-// Factions data
-const FACTIONS = [
-  {
-    id:"gold",
-    cls:"faction-gold-hoarders",
-    icon:"💰",
-    name:"Gold Hoarders",
-    tagline:"Treasure Maps, Riddles & Buried Chests",
-    color:"#f0b429",
-    voyages:["Treasure Map Voyages","Riddle Voyages","Storage Chest Voyages"],
-    ranks:[
-      ["Castaway",0],["Sailor",240],["Pirate",1040],["Seafarer",2640],
-      ["Merchant",5040],["Captain",9840],["Infamous",18240],["Hunter",29040],
-      ["Legendary",40+]
-    ],
-    tips:"Raise your Emissary Flag at the Gold Hoarders before setting sail to earn up to 5x multiplier on all chests turned in. Higher Emissary Grades also reveal map markers!"
-  },
-  {
-    id:"merchant",
-    cls:"faction-merchant",
-    icon:"📦",
-    name:"Merchant Alliance",
-    tagline:"Cargo, Animals & Supply Runs",
-    color:"#4ec9a0",
-    voyages:["Animal Voyages","Cargo Voyages","Trade Route Voyages"],
-    ranks:[
-      ["Castaway",0],["Sailor",340],["Pirate",1240],["Seafarer",3040],
-      ["Merchant",5840],["Captain",10640],["Infamous",19840],["Hunter",29640],
-      ["Legendary",40+]
-    ],
-    tips:"As a Merchant Emissary, you'll see trade routes on your map showing which outposts pay premium for specific goods. Delivery speed matters — fresh cargo earns bonus!"
-  },
-  {
-    id:"order",
-    cls:"faction-order",
-    icon:"💀",
-    name:"Order of Souls",
-    tagline:"Skeleton Bounties & Dark Magic",
-    color:"#9a6ad0",
-    voyages:["Bounty Voyages","Master Bounty Voyages"],
-    ranks:[
-      ["Castaway",0],["Sailor",280],["Pirate",1080],["Seafarer",2680],
-      ["Merchant",5080],["Captain",9880],["Infamous",18280],["Hunter",29080],
-      ["Legendary",40+]
-    ],
-    tips:"Bounty Skull values increase with rank. A Villainous Skull is worth 10x a Foul Skull! Order of Souls Emissaries also reveal skeleton captain locations on the map."
-  },
-  {
-    id:"athena",
-    cls:"faction-athena",
-    icon:"🌊",
-    name:"Athena's Fortune",
-    tagline:"Pirate Legends Only — The Ultimate Faction",
-    color:"#4ec9e0",
-    voyages:["Athena's Voyage","Chest of Legends","Legend of the Veil"],
-    ranks:[
-      ["Castaway",0],["Sailor",1000],["Pirate",2500],["Seafarer",5000],
-      ["Merchant",8500],["Captain",13500],["Infamous",20000],["Hunter",28000],
-      ["Legendary",40+]
-    ],
-    tips:"Requires Pirate Legend status (level 50 in Gold Hoarders, Merchant Alliance, AND Order of Souls). The hideout entrance is behind a secret door in any tavern — play the concertina!"
-  },
-  {
-    id:"reapers",
-    cls:"faction-reapers",
-    icon:"⚰️",
-    name:"Reaper's Bones",
-    tagline:"PvP, Emissary Flags & High-Risk Rewards",
-    color:"#e85c3a",
-    voyages:["Reaper's Chest","Reaper's Bounty","Stolen Emissary Flags"],
-    ranks:[
-      ["Castaway",0],["Sailor",200],["Pirate",900],["Seafarer",2500],
-      ["Merchant",4900],["Captain",9700],["Infamous",18100],["Hunter",28900],
-      ["Legendary",40+]
-    ],
-    tips:"Steal Emissary Flags from defeated crews for massive bonus rep. The Reaper's Hideout (K-9) only appears on your map at grade 5 of any Emissary! Reapers pay DOUBLE for competitor faction chests."
-  },
-  {
-    id:"hunters",
-    cls:"faction-hunters",
-    icon:"🐟",
-    name:"Hunter's Call",
-    tagline:"Fishing, Hunting & Cooking",
-    color:"#a0c030",
-    voyages:["Fishing Voyages","Cooking Challenges"],
-    ranks:[
-      ["Castaway",0],["Sailor",200],["Sailor II",600],["Sailor III",1200],
-      ["Seafarer",2400],["Merchant",4200],["Captain",7200],["Infamous",12000],
-      ["Hunter",18000],["Legendary",40+]
-    ],
-    tips:"Trophy fish (caught while it's raining, or rare types) sell for huge gold. Cook fish to 'golden' doneness — raw or burnt fish sells for much less. The Shrouded Ghost shark trophy is the rarest item in the game!"
-  }
+// Guides
+var GUIDES = [
+  {icon:"⚓",title:"Ship Types & Crew Sizes",body:`
+    <p><b>Sloop (1–2 players)</b> — Fastest sailing into the wind. Tightest turns. 1 cannon per side. Best for solo or duo pirates who want speed and agility.</p>
+    <p><b>Brigantine (2–3 players)</b> — The <em>fastest ship overall</em> in all wind directions. 2 cannons per side. Excellent balance of speed and firepower.</p>
+    <p><b>Galleon (3–4 players)</b> — Slowest but tankiest. 4 cannons per side. Maximum cargo space and firepower. Hard to sink when crewed well.</p>
+    <p>In PvP: a skilled Sloop crew can escape almost any ship by sailing into the wind. Brigantines often outrun Galleons but can't out-gun them at close range.</p>`},
+  {icon:"🌬️",title:"Sailing & Wind Mastery",body:`
+    <p><b>Full Sails</b> = maximum speed when wind is at your back. Lower all sails when wind is blowing you forward.</p>
+    <p><b>Half Sails</b> = use when sailing crosswind for a good balance of speed and turning.</p>
+    <p><b>Furled Sails</b> = nearly stopped — use to maneuver in tight spaces or when anchoring.</p>
+    <ul>
+      <li>Watch <b>floating particles</b> in the air to see wind direction</li>
+      <li>Angle your sails <b>perpendicular to the wind</b> for max speed</li>
+      <li><b>Tacking</b>: zig-zag at 45° angles when sailing into wind</li>
+      <li><b>Storms</b> always push you forward — use them to escape chasers</li>
+      <li>Drop anchor + full sails = emergency stop (beware of damage!)</li>
+    </ul>`},
+  {icon:"⚔️",title:"Ship Combat Guide",body:`
+    <p><b>Ammo Types:</b></p>
+    <ul>
+      <li><b>Regular Cannonballs</b> — standard damage, good all-round</li>
+      <li><b>Chainshot</b> — destroys masts, slows enemies. Use to cripple fleeing ships</li>
+      <li><b>Firebombs</b> — cause spreading fire. Forces crew to bucket instead of fight</li>
+      <li><b>Cursed Cannonballs</b> — various effects: anchor enemy, lock their sails, etc.</li>
+    </ul>
+    <p><b>Combat Tactics:</b> Aim at the <em>waterline</em> for hull holes that flood fastest. Use chainshot first to destroy masts, then switch to cannonballs. Board enemy ships to create chaos from within.</p>`},
+  {icon:"🏴‍☠️",title:"PvP Tips & Survival",body:`
+    <ul>
+      <li>Always carry <b>3 planks, 3 cannonballs, 3 bananas</b> in your quick-slot (hotbar)</li>
+      <li>Watch the horizon constantly — enemy sails appear as tiny dots at distance</li>
+      <li><b>Emissary Grade 5</b> = a beacon telling everyone you have lots of loot. Stay alert!</li>
+      <li>If boarded and dying repeatedly, swim to a <em>different part of your ship</em> to change your spawn point</li>
+      <li><b>Scuttle vote</b>: if your ship is lost with enemy crew aboard, vote to scuttle and restart fresh</li>
+      <li>Use a <b>powder keg</b> swim-board: grab a keg, swim to enemy ship, ignite near their hull</li>
+      <li>Shoot planks off enemy ships with <em>Eye of Reach</em> to deny repairs</li>
+    </ul>`},
+  {icon:"💎",title:"Most Valuable Treasures",body:`
+    <ul>
+      <li><b>Chest of Legends</b> — highest value chest in the game. Athena's Fortune only.</li>
+      <li><b>Box of Wondrous Secrets</b> — ultra-rare, worth thousands of gold</li>
+      <li><b>Chest of Rage</b> — heats up and causes fires if not cooled with water! Worth a lot.</li>
+      <li><b>Reaper's Chest</b> — glows RED visible to everyone on the map. High risk, high reward.</li>
+      <li><b>Chest of Sorrow</b> — floods your ship with water if left unattended (it cries!)</li>
+      <li><b>Villainous Bounty Skull</b> — highest tier skull from Order of Souls</li>
+      <li><b>Shrouded Ghost Trophy</b> — rarest item in the game, worth massive gold</li>
+      <li><b>Ashen Chest + Ashen Key</b> — keep them together for a large bonus</li>
+    </ul>`},
+  {icon:"🔥",title:"Devil's Roar Survival",body:`
+    <p>The Devil's Roar has <b>constant volcanic activity</b> — eruptions, geysers, earthquakes, and lava. The treasure is worth 30–50% more gold than other regions.</p>
+    <ul>
+      <li>Always bring <b>10+ bananas and planks</b> before entering</li>
+      <li>Watch the sky — it flashes <em>red/orange</em> seconds before a boulder lands</li>
+      <li>Steam vents in the ground <b>launch you into the air</b> — watch your footing</li>
+      <li>Volcanic boulders hit ships too — stay moving near islands</li>
+      <li><b>Ashen Winds Skull</b> acts as a portable flamethrower — excellent weapon!</li>
+      <li>The only outpost is <b>Morrow's Peak (U-20)</b> — plan your route around it</li>
+    </ul>`},
+  {icon:"🧭",title:"Reading Treasure Maps",body:`
+    <p>The in-game map uses a <b>26x26 grid: A–Z (left to right) and 1–26 (top to bottom)</b>. Every island has a coordinate like "G-10".</p>
+    <p><b>X Marks the Spot maps</b> show an island silhouette from above. Match the shape to your atlas — no names are given, you must recognize the outline!</p>
+    <ul>
+      <li>All maps are <b>oriented North-up</b></li>
+      <li>The X is always near a <em>visible landmark</em> — look for rocks, trees, or ruins</li>
+      <li>Dig in a small area around the X — sometimes it's slightly off-center</li>
+      <li>One "pace" in riddle maps = approximately 2 walking steps</li>
+      <li><b>Night Vision trick</b>: raise a lantern to see dig spots glow at night</li>
+    </ul>`},
+  {icon:"🐔",title:"Merchant Animal Guide",body:`
+    <p>Animals are for <b>Merchant Alliance voyages</b>. Each animal needs its own type of crate:</p>
+    <ul>
+      <li><b>Chickens</b> (white, black, gold, or ashen) — Crouch and approach slowly. They run if you rush!</li>
+      <li><b>Pigs</b> (plain, spotty, or oinker) — Walk up calmly. Feed fruit to keep them alive.</li>
+      <li><b>Snakes</b> (ashen, ruby, or sand) — Play your instrument first to calm them. They BITE if startled!</li>
+      <li>Never place a snake crate next to a pig crate — the pig panics!</li>
+      <li>Keep pigs fed with bananas. Don't get hit while holding animals!</li>
+    </ul>`},
+  {icon:"🏆",title:"Becoming Pirate Legend",body:`
+    <p>Achieve <b>level 50</b> in any three of: Gold Hoarders, Merchant Alliance, Order of Souls, or Hunter's Call.</p>
+    <p>Estimated time: <b>150–300 hours</b>. Tips to level faster:</p>
+    <ul>
+      <li>Always sail as an <b>Emissary</b> — up to 5x rep multiplier on all earnings</li>
+      <li>Complete <em>Commendations</em> for milestone bonus reputation</li>
+      <li>Sell during <b>Double Gold / Double Reputation events</b> (check news feed)</li>
+      <li>Stack multiple voyage types on one trip (X maps + bounties + cargo)</li>
+      <li>On reaching Legend: you unlock the <em>Legend Hideout</em>, Athena's Fortune voyages, and exclusive cosmetics</li>
+    </ul>`},
 ];
 
-// Guides data
-const GUIDES = [
-  {
-    icon:"⚓",title:"Ship Types & Crew Sizes",
-    content:`<p><strong>Sloop (1-2 players):</strong> Fastest upwind, tightest turning. 1 cannon per side. Best for solo or duo pirates.</p>
-    <p><strong>Brigantine (2-3 players):</strong> Fastest ship overall. 2 cannons per side. Great speed in all wind directions.</p>
-    <p><strong>Galleon (3-4 players):</strong> Slowest but tankiest. 4 cannons per side. Maximum firepower and cargo space.</p>
-    <p><strong>Pro tip:</strong> In PvP, <em>Brigantines often outrun Galleons</em> but Galleons can out-gun. A well-sailed Sloop can escape almost anything by sailing into the wind.</p>`
-  },
-  {
-    icon:"🌬️",title:"Sailing & Wind Mastery",
-    content:`<p><strong>Full Sails:</strong> Use when wind is behind you (sail goes forward). Maximum speed downwind.</p>
-    <p><strong>Half/Furled Sails:</strong> Use when sailing into wind. Furling sails lets you move without wind resistance.</p>
-    <p><strong>Tacking:</strong> Zig-zag against the wind — 45° angles are faster than straight into wind.</p>
-    <p><strong>Anchoring:</strong> Drop anchor to stop instantly — useful to turn quickly. <em>Warning: don't anchor in combat at full speed or the ship rocks violently!</em></p>
-    <ul><li>Watch <strong>streaking particles</strong> in the air to see current wind direction</li>
-    <li>Angle sails perpendicular to wind for maximum speed</li>
-    <li>Storms speed you up — use them to escape enemies</li></ul>`
-  },
-  {
-    icon:"⚔️",title:"Combat: Ship vs Ship",
-    content:`<p><strong>Chainshot:</strong> Destroys masts and slows enemy ships. Always keep some loaded.</p>
-    <p><strong>Firebombs:</strong> Cause fire that spreads — force crew to bucket instead of fight.</p>
-    <p><strong>Boarding:</strong> Jump onto enemy ships to cause chaos from within. Grab loot, light fires, open holes.</p>
-    <ul>
-      <li><strong>Aim for the hull waterline</strong> — holes below deck flood fastest</li>
-      <li><strong>Eye of Reach</strong> snipes sailors off enemy ships</li>
-      <li>Keg swimming (swim with powder keg) is the ultimate boarder weapon</li>
-      <li>Ram the enemy ship to create holes on both vessels</li>
-    </ul>`
-  },
-  {
-    icon:"🏴‍☠️",title:"PvP Tips & Tricks",
-    content:`<p><strong>Emissary system:</strong> A high Emissary Grade flag tells all pirates you're carrying lots of loot. Be cautious at Grade 5!</p>
-    <p><strong>Spawn camping defense:</strong> If an enemy boards and you die, swim to <em>a different part of the ship</em> to spawn elsewhere.</p>
-    <ul>
-      <li>Always keep <strong>3 planks, 3 cannonballs, 3 bananas</strong> in your quick-slot</li>
-      <li>Watch the horizon constantly — distant sails appear as tiny specks</li>
-      <li><strong>Scuttle vote:</strong> If your ship is sinking with enemy crew aboard, vote to scuttle and respawn fresh</li>
-      <li>Use <strong>Cursed Cannonballs</strong> (Gorgon Shot, etc.) to curse enemy ships</li>
-    </ul>`
-  },
-  {
-    icon:"💎",title:"Most Valuable Treasures",
-    content:`<ul>
-      <li><strong>Chest of Legends</strong> — highest value chest, Athena's Fortune only</li>
-      <li><strong>Reaper's Chest</strong> — glows visible to all players on the map!</li>
-      <li><strong>Chest of Rage</strong> — heats up and causes fires if not cooled with water</li>
-      <li><strong>Box of Wondrous Secrets</strong> — ultra rare, enormous gold value</li>
-      <li><strong>Villainous Bounty Skull</strong> — highest tier skull from Order of Souls</li>
-      <li><strong>Ashen Chest + Ashen Key</strong> (combined) — keep them together for bonus value</li>
-      <li><strong>Trophy Fish</strong> — rare fish like <em>Shrouded Ghost</em> worth thousands of gold</li>
-    </ul>`
-  },
-  {
-    icon:"🧭",title:"Reading Treasure Maps",
-    content:`<p>The in-game <strong>map grid is A-Z (left to right) and 1-26 (top to bottom).</strong> Islands are identified by a letter-number coordinate like 'G-10'.</p>
-    <p><strong>Treasure Maps show island outlines.</strong> Match the outline shape to your atlas. The island shape won't have its name — you must recognize the silhouette.</p>
-    <ul>
-      <li>Maps always show <strong>North up</strong> — rotate to orient yourself</li>
-      <li>The <strong>X</strong> is relative to landmarks. Look for rocks, trees, ruins nearby</li>
-      <li>Dig in a small area around the X — sometimes it's slightly off center</li>
-      <li>Riddle clue <strong>'paces'</strong> = approx. 2 steps each</li>
-    </ul>`
-  },
-  {
-    icon:"🔥",title:"Devil's Roar Survival Guide",
-    content:`<p>The Devil's Roar is the <strong>hardest region</strong> with constant <strong>volcanic eruptions, lava geysers, and earthquakes.</strong></p>
-    <ul>
-      <li>Always have <strong>10+ bananas and planks</strong> before entering</li>
-      <li>Geysers launch you into the air — <strong>watch the ground for steam vents</strong> about to erupt</li>
-      <li>Volcanoes on islands launch boulders — the sky flashes red as warning</li>
-      <li>Keep moving — standing still on volcanic islands gets you killed</li>
-      <li><strong>Ashen Winds Skull</strong> acts as a portable flamethrower — very useful for enemies!</li>
-      <li>Treasure is worth <strong>30-50% more gold</strong> here — the risk is worth it!</li>
-    </ul>`
-  },
-  {
-    icon:"🏆",title:"Pirate Legend Guide",
-    content:`<p>Achieve <strong>level 50</strong> in three of the following factions: <em>Gold Hoarders, Merchant Alliance, Order of Souls, Hunter's Call.</em></p>
-    <p>Estimated time: <strong>150-300 hours</strong> depending on efficiency. Tips to level faster:</p>
-    <ul>
-      <li>Always sail as an <strong>Emissary</strong> — 2-5x multiplier on all reputation earned</li>
-      <li><strong>Athena's Voyages</strong> (once legend) give massive rep across all factions</li>
-      <li>Complete <strong>Commendations</strong> for bonus rep milestones</li>
-      <li>Sell treasure during <strong>bonus events</strong> (Double Gold weekends)</li>
-      <li>On reaching legend, you unlock the <em>Legendary cosmetics</em>, the <em>Legend Hideout</em>, and Athena's Fortune voyages</li>
-    </ul>`
-  }
-];
+// ═══════════════ MAP ENGINE ═══════════════
 
-// Search database (all locations + missions + guides)
-const SEARCH_DB = [
-  ...LOCATIONS.map(l => ({type:'island', icon: l[3]==='outpost'?'🏴‍☠️':l[3]==='fort'?'💀':l[3]==='seapost'?'🐟':'🏝️', name:l[0], sub:`${REGIONS[l[2]].name} · ${l[1]}`, data:l})),
-  ...MISSIONS.map(m => ({type:'mission', icon:m.icon, name:m.name, sub:`${m.category}`, data:m})),
-  ...GUIDES.map(g => ({type:'guide', icon:g.icon, name:g.title, sub:'Guide', data:g})),
-];
+var scale = 1, tx = 0, ty = 0;
+var dragging = false, startX, startY, startTx, startTy;
+var lastDist = 0;
+var tapX, tapY, tapTime;
 
+function buildMapDots() {
+  var g = document.getElementById('map-dots');
+  g.innerHTML = '';
+  LOCS.forEach(function(loc, idx) {
+    if (!SHOW[loc[3]]) return;
+    var x = loc[4], y = loc[5];
+    var color = DOT_COLORS[loc[3]] || '#fff';
+    var r = loc[3] === 'outpost' ? 8 : loc[3] === 'fort' ? 7 : 6;
 
-// ═══════════════════════════════════════════════
-// MAP RENDERING
-// ═══════════════════════════════════════════════
+    // Glow circle
+    var glow = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    glow.setAttribute('cx', x); glow.setAttribute('cy', y);
+    glow.setAttribute('r', r+7); glow.setAttribute('fill', color);
+    glow.setAttribute('opacity', '0.12');
+    g.appendChild(glow);
 
-let mapScale = 1, mapX = 0, mapY = 0;
-let activeFilters = { outpost:true, island:true, fort:true, seapost:true };
-let hoveredIsland = null;
+    // Main dot
+    var dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y);
+    dot.setAttribute('r', r); dot.setAttribute('fill', color);
+    dot.setAttribute('stroke', '#020c18'); dot.setAttribute('stroke-width', '1.5');
+    dot.style.cursor = 'pointer';
+    dot.setAttribute('data-idx', idx);
+    dot.addEventListener('click', function(e) {
+      e.stopPropagation();
+      openDrawer(idx);
+    });
+    g.appendChild(dot);
 
-const REGION_COLORS = {
-  shores:'rgba(42,154,106,0.18)',
-  ancient:'rgba(200,134,26,0.18)',
-  wilds:'rgba(90,138,58,0.18)',
-  roar:'rgba(232,92,58,0.18)',
-  neutral:'rgba(106,106,138,0.12)'
-};
+    // Label
+    var txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x', x); txt.setAttribute('y', y - r - 4);
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('fill', '#e8d9c0');
+    txt.setAttribute('font-size', '10');
+    txt.setAttribute('font-family', 'Georgia,serif');
+    txt.setAttribute('stroke', '#020c18');
+    txt.setAttribute('stroke-width', '2.5');
+    txt.setAttribute('paint-order', 'stroke');
+    txt.textContent = loc[0];
+    txt.style.pointerEvents = 'none';
+    g.appendChild(txt);
+  });
+}
+
+function applyTransform() {
+  var svg = document.getElementById('map-svg');
+  svg.style.transform = 'translate('+tx+'px,'+ty+'px) scale('+scale+')';
+}
+
+function clampTransform() {
+  var wrap = document.getElementById('map-wrap');
+  var ww = wrap.offsetWidth, wh = wrap.offsetHeight;
+  var sw = 1000 * scale, sh = 1000 * scale;
+  if (sw <= ww) { tx = (ww - sw) / 2; }
+  else { tx = Math.min(0, Math.max(ww - sw, tx)); }
+  if (sh <= wh) { ty = (wh - sh) / 2; }
+  else { ty = Math.min(0, Math.max(wh - sh, ty)); }
+}
+
+function zoomMap(factor) {
+  var wrap = document.getElementById('map-wrap');
+  var cx = wrap.offsetWidth / 2, cy = wrap.offsetHeight / 2;
+  var newScale = Math.min(4, Math.max(0.4, scale * factor));
+  tx = cx - (cx - tx) * (newScale / scale);
+  ty = cy - (cy - ty) * (newScale / scale);
+  scale = newScale;
+  clampTransform();
+  applyTransform();
+}
+
+function resetMap() {
+  var wrap = document.getElementById('map-wrap');
+  scale = Math.min(wrap.offsetWidth, wrap.offsetHeight) / 1000;
+  scale = Math.max(scale, 0.35);
+  tx = (wrap.offsetWidth - 1000 * scale) / 2;
+  ty = (wrap.offsetHeight - 1000 * scale) / 2;
+  clampTransform();
+  applyTransform();
+}
 
 function initMap() {
-  const canvas = document.getElementById('map-canvas');
-  const wrapper = document.getElementById('map-svg-wrapper');
-  const size = wrapper.offsetWidth;
-  canvas.width = size;
-  canvas.height = size;
-  drawMap();
-  setupMapInteraction();
-}
+  var wrap = document.getElementById('map-wrap');
+  buildMapDots();
+  resetMap();
 
-function drawMap() {
-  const canvas = document.getElementById('map-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
-
-  ctx.clearRect(0,0,W,H);
-
-  // Ocean background
-  const gradient = ctx.createRadialGradient(W*0.4,H*0.3,0,W*0.5,H*0.5,W*0.8);
-  gradient.addColorStop(0,'#0d2a4a');
-  gradient.addColorStop(1,'#050d1a');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0,0,W,H);
-
-  ctx.save();
-  ctx.translate(mapX, mapY);
-  ctx.scale(mapScale, mapScale);
-
-  // Ocean grid lines
-  ctx.strokeStyle = 'rgba(78,201,224,0.08)';
-  ctx.lineWidth = 0.5;
-  const cols = 26, rows = 26;
-  const cellW = W / cols, cellH = H / rows;
-
-  for (let c=0; c<=cols; c++) {
-    ctx.beginPath(); ctx.moveTo(c*cellW,0); ctx.lineTo(c*cellW,H); ctx.stroke();
-  }
-  for (let r=0; r<=rows; r++) {
-    ctx.beginPath(); ctx.moveTo(0,r*cellH); ctx.lineTo(W,r*cellH); ctx.stroke();
-  }
-
-  // Grid labels
-  ctx.fillStyle = 'rgba(78,201,224,0.3)';
-  ctx.font = `${Math.max(7, 9/mapScale)}px monospace`;
-  ctx.textAlign = 'center';
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  for (let c=0; c<cols; c++) {
-    ctx.fillText(letters[c], (c+0.5)*cellW, 8);
-  }
-  ctx.textAlign = 'right';
-  for (let r=0; r<rows; r++) {
-    ctx.fillText(r+1, cellW-2, (r+0.5)*cellH+3);
-  }
-
-  // Region blobs
-  drawRegionBlob(ctx, W, H, cellW, cellH, 'shores', [[1,3],[11,3],[11,16],[1,16]]);
-  drawRegionBlob(ctx, W, H, cellW, cellH, 'ancient', [[1,13],[12,13],[12,22],[1,22]]);
-  drawRegionBlob(ctx, W, H, cellW, cellH, 'wilds', [[12,1],[22,1],[22,16],[12,16]]);
-  drawRegionBlob(ctx, W, H, cellW, cellH, 'roar', [[20,10],[26,10],[26,26],[20,26]]);
-
-  // Region labels
-  const regionLabels = [
-    ['SHORES OF PLENTY', 5.5, 6, '#2a9a6a'],
-    ['ANCIENT ISLES', 5, 17, '#c8861a'],
-    ['THE WILDS', 16, 5, '#5a8a3a'],
-    ["DEVIL'S ROAR", 22.5, 18, '#e85c3a'],
-  ];
-  regionLabels.forEach(([label, cx, cy, color]) => {
-    ctx.font = `bold ${Math.max(6, 8/mapScale)}px 'Cinzel', serif`;
-    ctx.fillStyle = color;
-    ctx.textAlign = 'center';
-    ctx.globalAlpha = 0.6;
-    ctx.fillText(label, cx*cellW, cy*cellH);
-    ctx.globalAlpha = 1;
-  });
-
-  // Location dots
-  LOCATIONS.forEach(loc => {
-    if (!activeFilters[loc[3]]) return;
-    const x = (loc[4]/100)*W;
-    const y = (loc[5]/100)*H;
-    drawLocationDot(ctx, loc, x, y);
-  });
-
-  ctx.restore();
-}
-
-function drawRegionBlob(ctx, W, H, cW, cH, region, corners) {
-  ctx.fillStyle = REGION_COLORS[region];
-  ctx.beginPath();
-  ctx.moveTo(corners[0][0]*cW, corners[0][1]*cH);
-  for (let i=1;i<corners.length;i++) ctx.lineTo(corners[i][0]*cW, corners[i][1]*cH);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawLocationDot(ctx, loc, x, y) {
-  const type = loc[3];
-  const dotSize = 5 / mapScale;
-  let color = '#4ec9e0';
-
-  if (type === 'outpost') color = '#f0b429';
-  else if (type === 'fort') color = '#e85c3a';
-  else if (type === 'seapost') color = '#a0c030';
-
-  // Glow
-  ctx.beginPath();
-  ctx.arc(x, y, dotSize*2.2, 0, Math.PI*2);
-  ctx.fillStyle = color.replace(')',',0.15)').replace('rgb','rgba').replace('#','').length > 10 ? 'rgba(255,255,255,0.05)' : color+'33';
-  ctx.fill();
-
-  // Dot
-  ctx.beginPath();
-  ctx.arc(x, y, dotSize, 0, Math.PI*2);
-  ctx.fillStyle = color;
-  ctx.fill();
-
-  // Name label
-  const fontSize = Math.max(6, 8/mapScale);
-  ctx.font = `${fontSize}px 'Cinzel', serif`;
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.textAlign = 'center';
-  ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-  ctx.lineWidth = 2/mapScale;
-  ctx.strokeText(loc[0], x, y - dotSize - 2/mapScale);
-  ctx.fillText(loc[0], x, y - dotSize - 2/mapScale);
-}
-
-function setupMapInteraction() {
-  const canvas = document.getElementById('map-canvas');
-  if (!canvas) return;
-
-  let lastTouch = null, lastDist = null;
-  let startX=0, startY=0, startMapX=0, startMapY=0;
-  let isDragging = false;
-
-  canvas.addEventListener('touchstart', e => {
-    e.preventDefault();
+  // Touch events
+  wrap.addEventListener('touchstart', function(e) {
     if (e.touches.length === 1) {
-      isDragging = true;
+      dragging = true;
+      tapX = e.touches[0].clientX;
+      tapY = e.touches[0].clientY;
+      tapTime = Date.now();
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
-      startMapX = mapX; startMapY = mapY;
+      startTx = tx; startTy = ty;
+      lastDist = 0;
     } else if (e.touches.length === 2) {
-      lastDist = getTouchDist(e.touches);
+      dragging = false;
+      lastDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
     }
-  }, {passive:false});
+  }, {passive:true});
 
-  canvas.addEventListener('touchmove', e => {
+  wrap.addEventListener('touchmove', function(e) {
     e.preventDefault();
-    if (e.touches.length === 1 && isDragging) {
-      mapX = startMapX + (e.touches[0].clientX - startX);
-      mapY = startMapY + (e.touches[0].clientY - startY);
-      clampMap();
-      drawMap();
-    } else if (e.touches.length === 2) {
-      const dist = getTouchDist(e.touches);
-      if (lastDist) {
-        const factor = dist / lastDist;
-        mapScale = Math.min(3, Math.max(0.5, mapScale * factor));
-        drawMap();
-      }
+    if (e.touches.length === 1 && dragging) {
+      tx = startTx + (e.touches[0].clientX - startX);
+      ty = startTy + (e.touches[0].clientY - startY);
+      clampTransform();
+      applyTransform();
+    } else if (e.touches.length === 2 && lastDist > 0) {
+      var dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      var cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      var rect = wrap.getBoundingClientRect();
+      cx -= rect.left; cy -= rect.top;
+      var factor = dist / lastDist;
+      var newScale = Math.min(4, Math.max(0.35, scale * factor));
+      tx = cx - (cx - tx) * (newScale / scale);
+      ty = cy - (cy - ty) * (newScale / scale);
+      scale = newScale;
       lastDist = dist;
+      clampTransform();
+      applyTransform();
     }
   }, {passive:false});
 
-  canvas.addEventListener('touchend', e => {
-    if (e.changedTouches.length === 1 && !isDragging) return;
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
-      // Tap — find clicked island
-      const rect = canvas.getBoundingClientRect();
-      const cx = (e.changedTouches[0].clientX - rect.left - mapX) / mapScale;
-      const cy = (e.changedTouches[0].clientY - rect.top - mapY) / mapScale;
-      const W = canvas.width, H = canvas.height;
-      findAndShowIsland(cx, cy, W, H);
+  wrap.addEventListener('touchend', function(e) {
+    if (dragging) {
+      var dx = e.changedTouches[0].clientX - tapX;
+      var dy = e.changedTouches[0].clientY - tapY;
+      var dt = Date.now() - tapTime;
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && dt < 300) {
+        // tap - find nearest dot
+        var rect = wrap.getBoundingClientRect();
+        var cx = (e.changedTouches[0].clientX - rect.left - tx) / scale;
+        var cy = (e.changedTouches[0].clientY - rect.top - ty) / scale;
+        findNearestDot(cx, cy);
+      }
     }
-    isDragging = false;
-    lastDist = null;
-  });
+    dragging = false;
+    lastDist = 0;
+  }, {passive:true});
 
-  // Mouse support for desktop preview
-  canvas.addEventListener('click', e => {
-    const rect = canvas.getBoundingClientRect();
-    const cx = (e.clientX - rect.left - mapX) / mapScale;
-    const cy = (e.clientY - rect.top - mapY) / mapScale;
-    findAndShowIsland(cx, cy, canvas.width, canvas.height);
+  // Mouse events for desktop
+  var mouseDown = false, msX, msY, msTx, msTy, msTapX, msTapY, msTapTime;
+  wrap.addEventListener('mousedown', function(e) {
+    mouseDown = true;
+    msTapX = msX = e.clientX; msTapY = msY = e.clientY;
+    msTapTime = Date.now();
+    msTx = tx; msTy = ty;
   });
-
-  let mouseDown = false, mouseStartX=0, mouseStartY=0;
-  canvas.addEventListener('mousedown', e => {
-    mouseDown=true; mouseStartX=e.clientX; mouseStartY=e.clientY;
-    startMapX=mapX; startMapY=mapY;
+  wrap.addEventListener('mousemove', function(e) {
+    if (!mouseDown) return;
+    tx = msTx + (e.clientX - msX);
+    ty = msTy + (e.clientY - msY);
+    clampTransform(); applyTransform();
   });
-  canvas.addEventListener('mousemove', e => {
+  wrap.addEventListener('mouseup', function(e) {
     if (mouseDown) {
-      mapX = startMapX + (e.clientX-mouseStartX);
-      mapY = startMapY + (e.clientY-mouseStartY);
-      clampMap(); drawMap();
+      var dx = e.clientX - msTapX, dy = e.clientY - msTapY;
+      var dt = Date.now() - msTapTime;
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && dt < 300) {
+        var rect = wrap.getBoundingClientRect();
+        var cx = (e.clientX - rect.left - tx) / scale;
+        var cy = (e.clientY - rect.top - ty) / scale;
+        findNearestDot(cx, cy);
+      }
     }
+    mouseDown = false;
   });
-  canvas.addEventListener('mouseup', () => { mouseDown=false; });
+  wrap.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    var factor = e.deltaY < 0 ? 1.15 : 0.87;
+    var rect = wrap.getBoundingClientRect();
+    var cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+    var newScale = Math.min(4, Math.max(0.35, scale * factor));
+    tx = cx - (cx - tx) * (newScale / scale);
+    ty = cy - (cy - ty) * (newScale / scale);
+    scale = newScale;
+    clampTransform(); applyTransform();
+  }, {passive:false});
 }
 
-function getTouchDist(touches) {
-  const dx = touches[0].clientX - touches[1].clientX;
-  const dy = touches[0].clientY - touches[1].clientY;
-  return Math.sqrt(dx*dx + dy*dy);
-}
-
-function clampMap() {
-  const canvas = document.getElementById('map-canvas');
-  if (!canvas) return;
-  const W = canvas.width * mapScale;
-  const H = canvas.height * mapScale;
-  mapX = Math.min(0, Math.max(canvas.width - W, mapX));
-  mapY = Math.min(0, Math.max(canvas.height - H, mapY));
-}
-
-function mapZoom(factor) {
-  const canvas = document.getElementById('map-canvas');
-  mapScale = Math.min(3, Math.max(0.5, mapScale * factor));
-  clampMap(); drawMap();
-}
-function mapReset() {
-  mapScale=1; mapX=0; mapY=0; drawMap();
-}
-
-function findAndShowIsland(cx, cy, W, H) {
-  let closest = null, minDist = 25;
-  LOCATIONS.forEach(loc => {
-    if (!activeFilters[loc[3]]) return;
-    const lx = (loc[4]/100)*W;
-    const ly = (loc[5]/100)*H;
-    const d = Math.sqrt((cx-lx)**2 + (cy-ly)**2);
-    if (d < minDist) { minDist=d; closest=loc; }
+function findNearestDot(cx, cy) {
+  var best = null, bestD = 30;
+  LOCS.forEach(function(loc, idx) {
+    if (!SHOW[loc[3]]) return;
+    var d = Math.hypot(cx - loc[4], cy - loc[5]);
+    if (d < bestD) { bestD = d; best = idx; }
   });
-  if (closest) showIslandPopup(closest);
+  if (best !== null) openDrawer(best);
 }
 
-function showIslandPopup(loc) {
-  const region = REGIONS[loc[2]];
-  const features = loc[7];
-  const regionColors = {shores:'#2a9a6a',ancient:'#c8861a',wilds:'#5a8a3a',roar:'#e85c3a',neutral:'#6a6a8a'};
-  const treasureFeatures = features.filter(f => f.includes('Treasure') || f.includes('Chest') || f.includes('Skull') || f.includes('Ashen'));
-  const enemyFeatures = features.filter(f => f.includes('Skeletons') || f.includes('Bounty') || f.includes('Fort'));
-  const otherFeatures = features.filter(f => !treasureFeatures.includes(f) && !enemyFeatures.includes(f));
-
-  document.getElementById('popup-content').innerHTML = `
-    <div class="popup-region-badge" style="background:${regionColors[loc[2]]}22;border:1px solid ${regionColors[loc[2]]}44;color:${regionColors[loc[2]]}">${region.name}</div>
-    <div class="popup-title">${loc[0]}</div>
-    <div class="popup-coord">📍 Grid ${loc[1]} · ${loc[3].charAt(0).toUpperCase()+loc[3].slice(1)}</div>
-    <p style="font-size:13px;color:var(--parchment-dark);margin-bottom:8px">${loc[6]}</p>
-    ${treasureFeatures.length ? `<div class="popup-section"><h4>💰 Treasure</h4><div class="tag-row">${treasureFeatures.map(f=>`<span class="tag treasure">${f}</span>`).join('')}</div></div>` : ''}
-    ${enemyFeatures.length ? `<div class="popup-section"><h4>⚔️ Enemies</h4><div class="tag-row">${enemyFeatures.map(f=>`<span class="tag enemy">${f}</span>`).join('')}</div></div>` : ''}
-    ${otherFeatures.length ? `<div class="popup-section"><h4>✦ Features</h4><div class="tag-row">${otherFeatures.map(f=>`<span class="tag">${f}</span>`).join('')}</div></div>` : ''}
-  `;
-  document.getElementById('island-popup').classList.add('visible');
+function toggleLeg(type) {
+  SHOW[type] = !SHOW[type];
+  var el = document.getElementById('leg-'+type);
+  el.classList.toggle('on', SHOW[type]);
+  buildMapDots();
 }
 
-function closePopup() {
-  document.getElementById('island-popup').classList.remove('visible');
+function openDrawer(idx) {
+  var loc = LOCS[idx];
+  var rc = REGION_COLORS[loc[2]] || REGION_COLORS.neutral;
+  var treasures = loc[7].filter(function(f){return /treasure|chest|skull|ashen/i.test(f)});
+  var enemies = loc[7].filter(function(f){return /skeleton|bounty|fort|guardian/i.test(f)});
+  var other = loc[7].filter(function(f){return !treasures.includes(f) && !enemies.includes(f)});
+  var html = '<div class="d-region" style="background:'+rc.bg+';border:1px solid '+rc.border+';color:'+rc.text+'">'+rc.name+'</div>'
+    +'<div class="d-name">'+loc[0]+'</div>'
+    +'<div class="d-grid">📍 '+loc[1]+' · '+loc[3].charAt(0).toUpperCase()+loc[3].slice(1)+'</div>'
+    +'<div class="d-desc">'+loc[6]+'</div>';
+  if (treasures.length) html += '<div class="d-sec-title">💰 Treasure</div><div class="tags">'+treasures.map(function(f){return '<span class="tag g">'+f+'</span>'}).join('')+'</div>';
+  if (enemies.length) html += '<div class="d-sec-title">⚔️ Enemies & Dangers</div><div class="tags">'+enemies.map(function(f){return '<span class="tag r">'+f+'</span>'}).join('')+'</div>';
+  if (other.length) html += '<div class="d-sec-title">✦ Features</div><div class="tags">'+other.map(function(f){return '<span class="tag">'+f+'</span>'}).join('')+'</div>';
+  document.getElementById('drawer-content').innerHTML = html;
+  document.getElementById('drawer').classList.add('open');
 }
 
-function toggleFilter(type) {
-  activeFilters[type] = !activeFilters[type];
-  document.getElementById('leg-'+type).classList.toggle('active', activeFilters[type]);
-  drawMap();
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
 }
 
+// ═══════════════ VOYAGES ═══════════════
 
-// ═══════════════════════════════════════════════
-// MISSIONS
-// ═══════════════════════════════════════════════
+var currentVoyageCat = 'all';
 
-let currentMissionCategory = 'all';
-
-function renderMissions() {
-  const list = document.getElementById('missions-list');
-  const filtered = currentMissionCategory === 'all'
-    ? MISSIONS
-    : MISSIONS.filter(m => m.faction === currentMissionCategory || m.category.toLowerCase().includes(currentMissionCategory));
-
-  list.innerHTML = filtered.map(m => `
-    <div class="mission-card" id="mission-${m.id}" onclick="toggleMission('${m.id}')">
-      <div class="mission-card-header">
-        <div class="mission-icon">${m.icon}</div>
-        <div class="mission-info">
-          <div class="mission-name">${m.name}</div>
-          <div class="mission-faction">${m.category}</div>
-          <div class="mission-difficulty" style="margin-top:4px">
-            ${[1,2,3,4,5].map(i=>`<div class="diff-pip ${i<=m.difficulty?'filled':''}"></div>`).join('')}
-          </div>
-        </div>
-        <div class="mission-chevron">▶</div>
-      </div>
-      <div class="mission-body">
-        ${m.steps.map((s,i)=>`
-          <div class="mission-step">
-            <div class="step-num">${i+1}</div>
-            <div class="step-text">${s}</div>
-          </div>
-        `).join('')}
-        <div class="tip-box"><strong>🏴‍☠️ PIRATE'S TIP</strong>${m.tip}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function toggleMission(id) {
-  const card = document.getElementById('mission-'+id);
-  card.classList.toggle('expanded');
-}
-
-function switchMissionTab(cat) {
-  currentMissionCategory = cat;
-  document.querySelectorAll('.mission-tab').forEach((t,i) => {
-    const cats = ['all','gold','merchant','order','athena','tall','world'];
-    t.classList.toggle('active', cats[i] === cat);
+function buildVoyages() {
+  var html = '';
+  VOYAGES.forEach(function(v) {
+    if (currentVoyageCat !== 'all' && v.cat !== currentVoyageCat) return;
+    html += '<div class="card" id="vc-'+v.id+'">'
+      +'<div class="card-hdr" onclick="toggleCard(\'vc-'+v.id+'\')">'
+      +'<div class="card-icon">'+v.icon+'</div>'
+      +'<div><div class="card-title">'+v.name+'</div><div class="card-sub">'+v.sub+'</div>'
+      +'<div class="pips">'+[1,2,3,4,5].map(function(i){return '<div class="pip'+(i<=v.diff?' on':'')+'"></div>'}).join('')+'</div>'
+      +'</div><div class="chevron">▶</div></div>'
+      +'<div class="card-body">'
+      +v.steps.map(function(s,i){return '<div class="step"><div class="step-n">'+(i+1)+'</div><div class="step-t">'+s+'</div></div>'}).join('')
+      +'<div class="tip"><strong>🏴‍☠️ PIRATE\'S TIP</strong>'+v.tip+'</div>'
+      +'</div></div>';
   });
-  renderMissions();
+  document.getElementById('missions-list').innerHTML = html || '<div style="text-align:center;padding:30px;color:var(--dim)">No voyages in this category</div>';
 }
 
+function filterMissions(cat, el) {
+  currentVoyageCat = cat;
+  document.querySelectorAll('.mf-tab').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+  buildVoyages();
+}
 
-// ═══════════════════════════════════════════════
-// FACTIONS
-// ═══════════════════════════════════════════════
+function toggleCard(id) {
+  document.getElementById(id).classList.toggle('open');
+}
 
-function renderFactions() {
-  document.getElementById('factions-list').innerHTML = FACTIONS.map(f => `
-    <div class="faction-card ${f.cls}" id="faction-${f.id}" onclick="toggleFaction('${f.id}')">
-      <div class="faction-header">
-        <div class="faction-icon">${f.icon}</div>
-        <div>
-          <div class="faction-name">${f.name}</div>
-          <div class="faction-tagline">${f.tagline}</div>
-        </div>
-      </div>
-      <div class="faction-rank-bar">
-        <div class="faction-rank-fill" style="width:0%" id="fill-${f.id}"></div>
-      </div>
-      <div class="faction-details">
-        <p style="font-size:13px;color:var(--parchment);margin-bottom:10px">${f.tips}</p>
-        <div style="margin-bottom:10px">
-          <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Voyages</div>
-          <div class="tag-row">${f.voyages.map(v=>`<span class="tag">${v}</span>`).join('')}</div>
-        </div>
-        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px">Reputation Ranks</div>
-        <ul class="rank-list">
-          ${f.ranks.map(([name,rep],i)=>`<li><span>${i===f.ranks.length-1?'👑 ':''}${name}</span><span class="rank-rep">${rep===40?'Pirate Legend':'Rep '+rep+'+'}</span></li>`).join('')}
-        </ul>
-      </div>
-    </div>
-  `).join('');
+// ═══════════════ FACTIONS ═══════════════
+
+function buildFactions() {
+  var html = '';
+  FACTIONS.forEach(function(f) {
+    html += '<div class="f-card" id="fc-'+f.id+'" style="background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 12px 12px;overflow:hidden">'
+      +'<div class="f-hdr" style="background:'+f.bg+';cursor:pointer" onclick="toggleFaction(\''+f.id+'\')">'
+      +'<div class="f-icon">'+f.icon+'</div>'
+      +'<div><div class="f-name" style="color:'+f.color+'">'+f.name+'</div><div class="f-tag">'+f.tag+'</div></div>'
+      +'<div class="chevron" id="fch-'+f.id+'" style="margin-left:auto;color:var(--dim);font-size:13px;transition:transform .2s;flex-shrink:0">▶</div>'
+      +'</div>'
+      +'<div class="f-bar-wrap"><div class="f-bar" id="fb-'+f.id+'" style="background:'+f.bar+'"></div></div>'
+      +'<div class="f-body" id="fb2-'+f.id+'">'
+      +'<p style="font-size:13px;color:var(--txt);line-height:1.6;margin-bottom:10px">'+f.tips+'</p>'
+      +'<div style="margin-bottom:10px"><div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px">Voyages Available</div>'
+      +'<div class="tags">'+f.voyages.map(function(v){return '<span class="tag">'+v+'</span>'}).join('')+'</div></div>'
+      +'<div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:6px">Reputation Ranks</div>'
+      +f.ranks.map(function(r,i){return '<div class="rank-row"><span>'+(i===f.ranks.length-1?'👑 ':'')+r[0]+'</span><span class="rank-rep">'+(r[1]==='50+'?'Pirate Legend':'Rep '+r[1]+'+')+'</span></div>'}).join('')
+      +'</div></div>';
+  });
+  document.getElementById('factions-list').innerHTML = html;
 }
 
 function toggleFaction(id) {
-  const card = document.getElementById('faction-'+id);
-  const isExp = card.classList.toggle('expanded');
-  const fill = document.getElementById('fill-'+id);
-  if (isExp) {
-    setTimeout(()=>{ fill.style.width='65%'; }, 50);
-  } else {
-    fill.style.width='0%';
-  }
+  var body = document.getElementById('fb2-'+id);
+  var bar = document.getElementById('fb-'+id);
+  var ch = document.getElementById('fch-'+id);
+  var isOpen = body.style.display === 'block';
+  body.style.display = isOpen ? 'none' : 'block';
+  ch.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(90deg)';
+  if (!isOpen) { setTimeout(function(){ bar.style.width='65%'; }, 50); }
+  else { bar.style.width='0%'; }
 }
 
+// ═══════════════ GUIDES ═══════════════
 
-// ═══════════════════════════════════════════════
-// GUIDES
-// ═══════════════════════════════════════════════
-
-function renderGuides() {
-  document.getElementById('guides-list').innerHTML = GUIDES.map((g,i) => `
-    <div class="guide-card" id="guide-${i}" onclick="toggleGuide(${i})">
-      <div class="guide-card-header">
-        <div class="guide-card-icon">${g.icon}</div>
-        <div class="guide-card-title">${g.title}</div>
-        <div class="guide-card-arrow">▼</div>
-      </div>
-      <div class="guide-body">${g.content}</div>
-    </div>
-  `).join('');
-}
-
-function toggleGuide(i) {
-  document.getElementById('guide-'+i).classList.toggle('expanded');
-}
-
-
-// ═══════════════════════════════════════════════
-// SEARCH
-// ═══════════════════════════════════════════════
-
-function doSearch(query) {
-  const container = document.getElementById('search-results');
-  if (!query.trim()) {
-    container.innerHTML = `<div class="search-empty">⚓<br>Search islands, voyages,<br>factions & guides</div>`;
-    return;
-  }
-  const q = query.toLowerCase();
-  const results = SEARCH_DB.filter(item =>
-    item.name.toLowerCase().includes(q) ||
-    item.sub.toLowerCase().includes(q)
-  ).slice(0, 20);
-
-  if (!results.length) {
-    container.innerHTML = `<div class="search-empty">No results found for<br>"${query}"</div>`;
-    return;
-  }
-
-  container.innerHTML = results.map((r,i) => `
-    <div class="search-result" onclick="searchResultClick(${i}, '${r.type}', '${r.name.replace(/'/g,"\\'")}')">
-      <div class="search-result-icon">${r.icon}</div>
-      <div>
-        <div class="search-result-name">${r.name}</div>
-        <div class="search-result-sub">${r.sub}</div>
-      </div>
-    </div>
-  `).join('');
-
-  // Store results for click handling
-  window._lastSearchResults = results;
-}
-
-function searchResultClick(i, type, name) {
-  const result = window._lastSearchResults[i];
-  if (type === 'island') {
-    switchTab('map');
-    setTimeout(() => showIslandPopup(result.data), 300);
-  } else if (type === 'mission') {
-    switchTab('missions');
-    setTimeout(() => {
-      const cat = result.data.faction;
-      switchMissionTab(cat);
-      setTimeout(() => {
-        const card = document.getElementById('mission-'+result.data.id);
-        if (card) { card.classList.add('expanded'); card.scrollIntoView({behavior:'smooth',block:'center'}); }
-      }, 200);
-    }, 300);
-  } else if (type === 'guide') {
-    switchTab('guides');
-    setTimeout(() => {
-      const idx = GUIDES.findIndex(g => g.title === result.name);
-      if (idx >= 0) {
-        document.getElementById('guide-'+idx).classList.add('expanded');
-        document.getElementById('guide-'+idx).scrollIntoView({behavior:'smooth',block:'center'});
-      }
-    }, 300);
-  }
-  showToast('Navigating to ' + name);
-}
-
-
-// ═══════════════════════════════════════════════
-// UI CONTROL
-// ═══════════════════════════════════════════════
-
-function switchTab(tab) {
-  document.querySelectorAll('.nav-tab').forEach((t,i) => {
-    const tabs = ['map','missions','factions','guides','search'];
-    t.classList.toggle('active', tabs[i] === tab);
+function buildGuides() {
+  var html = '';
+  GUIDES.forEach(function(g, i) {
+    html += '<div class="guide-card card" id="gc-'+i+'">'
+      +'<div class="card-hdr" onclick="toggleCard(\'gc-'+i+'\')">'
+      +'<div class="card-icon">'+g.icon+'</div>'
+      +'<div class="card-title" style="flex:1">'+g.title+'</div>'
+      +'<div class="chevron">▶</div></div>'
+      +'<div class="guide-body">'+g.body+'</div></div>';
   });
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(tab+'-screen').classList.add('active');
-
-  if (tab === 'map') setTimeout(drawMap, 50);
+  document.getElementById('guides-list').innerHTML = html;
 }
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
+// ═══════════════ SEARCH ═══════════════
+
+var searchDB = [];
+function buildSearchDB() {
+  LOCS.forEach(function(l, i) {
+    var icons = {outpost:'🏴‍☠️',island:'🏝️',fort:'💀',seapost:'🐟'};
+    searchDB.push({icon:icons[l[3]]||'📍',name:l[0],sub:REGION_COLORS[l[2]].name+' · '+l[1]+' · '+l[3].charAt(0).toUpperCase()+l[3].slice(1),action:function(){goTab('map');setTimeout(function(){openDrawer(i)},300)}});
+  });
+  VOYAGES.forEach(function(v) {
+    searchDB.push({icon:v.icon,name:v.name,sub:v.sub,action:function(){goTab('voyages');setTimeout(function(){filterMissions(v.cat,document.querySelector('.mf-tab'));var el=document.getElementById('vc-'+v.id);if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'start'})}},300)}});
+  });
+  GUIDES.forEach(function(g, i) {
+    searchDB.push({icon:g.icon,name:g.title,sub:'Guide',action:function(){goTab('guides');setTimeout(function(){var el=document.getElementById('gc-'+i);if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'start'})}},300)}});
+  });
+}
+
+function doSearch(q) {
+  var box = document.getElementById('search-results');
+  if (!q.trim()) {
+    box.innerHTML = '<div class="s-empty">☠️<br><br>Search for islands, voyages,<br>factions, or pirate guides</div>';
+    return;
+  }
+  var ql = q.toLowerCase();
+  var results = searchDB.filter(function(r){ return r.name.toLowerCase().includes(ql) || r.sub.toLowerCase().includes(ql); }).slice(0,25);
+  if (!results.length) {
+    box.innerHTML = '<div class="s-empty">No results for "'+q+'"<br><br>Try: island name, region, or voyage type</div>';
+    return;
+  }
+  var html = '';
+  results.forEach(function(r, i) {
+    html += '<div class="s-result" onclick="searchClick('+i+')">'
+      +'<div class="s-icon">'+r.icon+'</div>'
+      +'<div><div class="s-name">'+r.name+'</div><div class="s-sub">'+r.sub+'</div></div>'
+      +'</div>';
+  });
+  box.innerHTML = html;
+  // store actions
+  window._srActions = results.map(function(r){return r.action});
+}
+
+function searchClick(i) {
+  if (window._srActions && window._srActions[i]) window._srActions[i]();
+}
+
+// ═══════════════ TABS ═══════════════
+
+var currentTab = 'map';
+
+function goTab(name) {
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+  document.getElementById('tab-'+name).classList.add('on');
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('on'); });
+  document.getElementById(name+'-page').classList.add('on');
+  currentTab = name;
+  closeDrawer();
+  if (name === 'map') {
+    setTimeout(function(){ resetMap(); }, 50);
+  }
+  if (name === 'search') {
+    setTimeout(function(){ document.getElementById('search-input').focus(); }, 200);
+  }
+}
+
+// ═══════════════ TOAST ═══════════════
+
+function toast(msg) {
+  var t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2000);
+  setTimeout(function(){ t.classList.remove('show'); }, 2000);
 }
 
-function showCompass() {
-  document.getElementById('compass-overlay').classList.add('visible');
+// ═══════════════ INFO OVERLAY ═══════════════
+
+function showInfo() {
+  var msg = "Welcome to Pirate's Compass!\n\n🗺️ MAP: Tap any dot to see island details. Pinch to zoom, drag to pan.\n\n📜 VOYAGES: Step-by-step guides for every mission type.\n\n⚓ FACTIONS: Tap a company to see ranks and tips.\n\n📖 GUIDES: Combat, sailing, and survival tips.\n\n🔍 SEARCH: Find any island, voyage, or guide instantly.";
+  alert(msg);
 }
-function hideCompass() {
-  document.getElementById('compass-overlay').classList.remove('visible');
-}
 
-// Close popup on background tap
-document.getElementById('island-popup').addEventListener('click', function(e) {
-  if (e.target === this) closePopup();
-});
+// ═══════════════ INIT ═══════════════
 
-// ═══════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════
-
-window.addEventListener('load', () => {
-  renderMissions();
-  renderFactions();
-  renderGuides();
+document.addEventListener('DOMContentLoaded', function() {
+  buildVoyages();
+  buildFactions();
+  buildGuides();
+  buildSearchDB();
   doSearch('');
+  initMap();
 
-  // Wait for layout then init map
-  setTimeout(() => {
-    initMap();
-    // Resize observer
-    const ro = new ResizeObserver(() => {
-      const canvas = document.getElementById('map-canvas');
-      const wrapper = document.getElementById('map-svg-wrapper');
-      if (canvas && wrapper) {
-        const size = wrapper.offsetWidth;
-        canvas.width = size;
-        canvas.height = size;
-        drawMap();
-      }
-    });
-    ro.observe(document.getElementById('map-svg-wrapper'));
-  }, 100);
+  // Close drawer on background tap
+  document.getElementById('drawer').addEventListener('click', function(e){
+    if (e.target === this) closeDrawer();
+  });
+
+  // Handle resize
+  window.addEventListener('resize', function() {
+    if (currentTab === 'map') setTimeout(resetMap, 100);
+  });
 });
 </script>
-
 </body>
 </html>
